@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  /* Editorial-Schwarz mit warmem Unterton, statt Gaming-Dark */
+  --background: #0F0E0C;
+  --surface: #1A1816;
+  --surface-elevated: #221F1C;
+  --border: #2A2724;
+  --border-subtle: #1F1D1B;
+
+  /* Warmes Off-White statt reinem Weiß */
+  --foreground: #EDE8DF;
+  --foreground-muted: #8A8278;
+  --foreground-subtle: #5A544C;
+
+  /* Gedämpftes Gold – Wertigkeit ohne Fantasy-Klischee */
+  --accent: #C9A961;
+  --accent-hover: #D9BA72;
+  --accent-glow: rgba(201, 169, 97, 0.12);
+  --accent-subtle: rgba(201, 169, 97, 0.06);
+
+  /* Type-Scale */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Editorial-Typografie */
+.font-display {
+  font-family: var(--font-display);
+  font-feature-settings: "ss01";
+  letter-spacing: -0.02em;
+}
+
+/* Auszeichnung wie in Buch-Inhaltsverzeichnissen */
+.numeral {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+}
+
+/* Subtile Section-Trenner statt harter Borders */
+.divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 20%,
+    var(--border) 80%,
+    transparent
+  );
+}
+
+/* Selektion in Akzentfarbe */
+::selection {
+  background: var(--accent);
+  color: var(--background);
+}

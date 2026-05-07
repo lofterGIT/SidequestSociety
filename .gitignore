@@ -1,0 +1,15 @@
+# Defense-in-depth: alle Env-Files überall im Projekt
+.env
+.env.*
+!.env.local.example
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Claude Code
+.claude/
