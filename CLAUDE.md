@@ -107,7 +107,9 @@ Jede Card hat diese feste Struktur:
 6. **Creator Layer** – Gastautor:innen mit persönlichen Tipps (optional)
 7. **Quest-System** – sequentielle Schritt-für-Schritt-Heranführung
 
-### Quest-System
+### Quest-System (v1 — wird durch v2 abgelöst)
+
+> ⚠️ **Diese v1-Architektur wird durch die unten dokumentierte Quest-Architektur v2 abgelöst.** v1 bleibt vorerst aktiv im Frontend, ist aber bereits konzeptionell überholt. Siehe Abschnitt „Quest-Architektur v2" weiter unten.
 
 Jede Card hat 5 Quests, die sequenziell freigeschaltet werden:
 - Aktuelle Quest: voll expandiert mit Beschreibung, Tipps, Videos, Produkten, Community-Link
@@ -208,6 +210,259 @@ Fortschritt wird per **localStorage** gespeichert (über `useUserProgress` Hook 
 
 ---
 
+## Quest-Architektur v2 (Spezifikation, noch nicht implementiert)
+
+Die v1-Quest-Architektur (5 sequentielle Quests pro Card, statisches Skelett) hat im konzeptionellen Stresstest mehrere Cards strukturell nicht getragen. Dieser Abschnitt ist die vollständige Spezifikation der überarbeiteten Architektur.
+
+### Warum v2
+
+Drei Probleme der v1-Architektur:
+
+1. **Audience-Divergenz innerhalb einer Card.** Viele Hobbys haben intern unterschiedliche Spielarten mit unterschiedlichen Zielgruppen (Brettspiele: Gateway vs Expert; Anime: Action vs Slice-of-Life vs Komplex; D&D: Narrativ vs Taktisch vs Exploration). Ein einziger sequentieller 5-Quest-Pfad versucht für alle gleichzeitig zu funktionieren und scheitert für jeden.
+2. **Quests waren zu groß.** Eine Quest wie „Erstes Spiel besorgen und spielen" verbindet drei tatsächliche Schritte. Niedrigschwellige Fortschritts-Logik (kleine, oft abhakbare Schritte) ging dadurch verloren.
+3. **Empfehlungen waren Optionsmenüs, nicht Beratung.** Drei Brand-Namen nebeneinander stellen den Nutzer vor genau die Auswahl-Lähmung, die das Tool eigentlich abnehmen soll.
+
+### Sechs Kernprinzipien
+
+1. **Mikro-Quests statt Makro-Quests.** 10–18 Quests pro Card, jede ein abgrenzbarer Schritt von 5 Minuten bis maximal einer Sitzung. Lieber mehr kleinteilige Quests als wenige große.
+2. **Drei Quest-1-Typen.** Quest 1 ist nicht überall ein Subkategorie-Quiz — sie ist das, was die jeweilige Card als erste Klärung braucht.
+3. **Begründete Empfehlung statt Optionsliste.** Jede Empfehlung benennt die konkrete Marke + das konkrete Item + die didaktische Begründung. Alternativen werden als Alternativen markiert, nicht als gleichwertige Optionen.
+4. **Vier Phasen als universelles Skelett.** Verstehen → Einstieg → Spielen/Erleben → Vertiefen. Jede Card durchläuft alle vier, aber die Quest-Zahl pro Phase ist hobby-spezifisch.
+5. **Brücke zurück zur Identität in Phase 4.** Die letzte Quest jeder Card („Geh in die Tiefe") verbindet das neue Hobby explizit mit bestehenden Interessen. Bsp. Anime → literarische Krimis, D&D → Tolkien/historische Settings, Brettspiele → Strategie-Tiefe in verwandten Hobbys.
+6. **Subkategorisierung ist optional pro Card.** Cards mit homogenem inneren Erlebnis (z.B. Miniaturen, vermutlich Solo-RPGs) haben keine Subkategorien; ihre Q1 ist eine konkrete Erst-Entscheidung oder direkter Einstieg.
+
+### Quest-1-Typen
+
+| Typ | Wann | Wie es funktioniert |
+|---|---|---|
+| `subcategory-quiz` | Hobby hat unterschiedliche Spielarten | Reflexions-Quiz (Pfad A) + optional kuratierte Multi-Select (Pfad B) → Outcome Group → Empfehlung |
+| `first-choice` | Hobby hat unterschiedliche Motivationen / Use-Cases | Motivations-Quiz → Empfehlung mit konkreter Marke + Item |
+| `direct-content` | Hobby ist intern homogen | Quest 1 ist eine normale Content-Quest (z.B. „Was diese Welt eigentlich ist") |
+
+**Pfad A (Reflexion) — bei `subcategory-quiz` und `first-choice`:**
+2 Vignette-Fragen mit projektions-basierten Optionen. Nie „test and learn" (würde Aufwand voraussetzen, den die Plattform abnimmt). Nie Nerd-Vokabular. Erlebnis-Sprache statt Insider-Begriffe.
+
+**Pfad B (Vorerfahrung) — optional pro Card:**
+Kuratierte Multi-Select mit 6–10 bekannten Beispielen. Jedes Beispiel hat einen Tag-Vektor, der die Outcome-Group-Entscheidung mitbestimmt und das globale `matchTags`-Profil schärft (Cross-Card-Effekt). **Kein Freitext** in v1 (Mapping-Problem, Friction, Confidence-Probleme). Skip-Option ohne Gatekeeping-Untertöne: „Noch nichts davon — zeig mir den Einstieg."
+
+**„Inspiriere mich!" als Default-Pfad:**
+Statt einer passiven „Ich weiß nicht"-Option bietet jede Card mit Q1-Quiz einen aktiven „Inspiriere mich — du entscheidest, wo's los geht"-Pfad mit voller begründeter Empfehlung. Editorial-Anspruch: Die Plattform übernimmt für einen Moment die Verantwortung.
+
+### Vier Phasen
+
+| Phase | Funktion | Quest-Zahl (typisch) |
+|---|---|---|
+| **Verstehen** | Was ist das, wie sieht das aus, wie fühlt sich der Einstieg an | 3–4 |
+| **Einstieg** | Konkrete Entscheidungen, Material/Zugang, soziale Organisation | 3–5 |
+| **Spielen / Erleben** | Erste echte Erfahrung, Reflektion, zweite Erfahrung | 2–6 |
+| **Vertiefen** | Community, zweites Projekt, Brücke zur Identität | 3–5 |
+
+Quest-Zahl pro Phase ist card-spezifisch. Bei technik-getriebenen Hobbys (Miniaturen) wird Phase 3 fein granuliert (jede Technik = eine Quest). Bei erlebnis-getriebenen Hobbys gröber.
+
+### Quest-Typen (10)
+
+Quests haben einen `questType` der ihre Inhalts-Struktur bestimmt:
+
+| Typ | Verwendung |
+|---|---|
+| `read` | Reiner Editorial-Text, 3–10 min |
+| `watch` | Kuratiertes Video, eingebettet oder verlinkt |
+| `decide` | Entscheidungs-Quest mit Empfehlung + Alternativen |
+| `action-consume` | Aktive Erfahrung als Konsument (eine Folge schauen, eine Partie spielen) |
+| `action-create` | Erschaffen (Charakter bauen, Modell bemalen) |
+| `acquire` | Beschaffung (Spiel kaufen, Streaming-Setup, Material besorgen) |
+| `social-organize` | Soziale Organisation (Gruppe finden, Mitspieler überzeugen) |
+| `reflect` | Reflexion mit 3 Fragen — auch Daten-Hebel für globales Profil |
+| `bridge` | Die finale Phase-4-Quest mit Brücke zur Identität |
+| `subcategory-quiz` / `first-choice` | Nur Quest 1 |
+
+Zusatzfelder pro Quest:
+- `progressType`: `single-action` (eine Sitzung) vs. `multi-stage` (mehrere Checkpoints im selben Werk — z.B. Anime „Folge 1 → 3 → Serienende")
+- `socialThreshold`: `none | low | medium | high` — bei high zeigt UI zusätzliche Wording-Hilfen und Community-Empfehlungen
+- `estimatedDuration`: min/max in Minuten oder Stunden
+
+### Outcome Groups (Subkategorien) — wo zutreffend
+
+Outcome Groups sind die internen „Spielarten" einer Card. **Nutzerseitig benannt** bei `subcategory-quiz`-Cards (sichtbare Labels), **intern** bei `first-choice`-Cards (nicht sichtbar, nur logische Gruppierung).
+
+Beispiele (durchgespielt):
+
+| Card | Q1-Typ | Outcome Groups |
+|---|---|---|
+| Brettspiele | subcategory-quiz | Smart und zugänglich · Tiefe Strategie · Mit Freunden, viel Lachen |
+| Anime | subcategory-quiz | Action und Spannung · Atmosphäre und Tiefgang · Komplex und erwachsen |
+| D&D | subcategory-quiz | Geschichten und Figuren · Taktik und Entscheidungen · Welten und Entdeckung |
+| Miniaturen | first-choice | Bemalen pur · D&D-Begleitung · Warhammer · Historisch · („Inspiriere mich!") |
+
+Jede Outcome Group hat:
+- `profileTagsBoost`: Tags, die bei Wahl ins globale User-Profil geboosted werden (beeinflusst Match-Scores anderer Cards)
+- `recommendation`: die Q5-Empfehlung für diese Spielart
+
+### Empfehlungs-Tiefe (kritische Editorial-Anforderung)
+
+Jede Empfehlung in Q1, Q5 oder anderswo besteht aus:
+
+1. **Category** — Marke oder Set („Reaper Bones", „Wingspan", „WizKids Nolzur's")
+2. **Specific Item** — die konkrete Figur, Box, Ausgabe („Magier-Figur aus dem Learn-to-Paint-Kit", „deutsche Erstausgabe ohne Erweiterungen")
+3. **Reasoning** — die editoriale Begründung *warum genau das* (didaktisch, ästhetisch, kontextuell)
+4. **Access Links** — Wege zum Erwerb/Zugriff (Kauf via Affiliate, Brettspielcafé, Streaming, Bibliothek)
+5. **Alternatives** — 1–2 Alternativen mit eigener Begründung *warum zweite Wahl*
+
+> Das Tool ersetzt nicht den Marktplatz, sondern den kuratierten Freund, der einem das richtige Item zeigt und erklärt warum. Brand-Namen allein sind keine Empfehlung — sie sind nur eine Kategorie. Die Spezifität bis zum konkreten Item ist essentiell, weil „Der Komplexe" gerade dieses Wissen nicht hat.
+
+### Partner-Strategie (Monetarisierung & Kooperationen)
+
+Affiliate-Links und Partner werden über einen eigenen `partner`-Dokumenttyp zentral gepflegt — nicht hardcoded in einzelnen Recommendations. Vorteile:
+- Tag-/URL-Änderungen an einer Stelle, nicht in Dutzenden Cards
+- Neue Partner (Brettspielcafés, regionale Retailer, Inhalts-Partner) ohne Card-Edits
+- Pausierung von Kooperationen via `isActive`-Flag
+- Strukturierte Partner-Typen: `affiliate-merchant`, `content-partner`, `community-partner`, `retailer`
+
+Recommendation-Access-Links referenzieren Partner + Produkt-ID; URL wird aus `partner.affiliateConfig.urlTemplate` gebaut. → Das Feature ist explizit so designed, dass Affiliate-Platzierungen und Partner-Einbindungen über das Backend pflegbar sind, ohne Code zu deployen.
+
+### Sanity-Schema (Spezifikation)
+
+**Drei Dokument-Typen:** `card` (erweitert), `quest` (neu), `partner` (neu).
+
+**Wiederverwendbare Objekt-Typen:** `recommendation`, `recommendationAlternative`, `accessLink`, `outcomeGroup`, `question`, `option`, `referenceExample`, `questContent`, `socialHelper`, `variant`.
+
+#### `card` — erweitert
+
+Bestehende Felder bleiben: `title`, `slug`, `claim`, `inhalt`, `matchTags`, `structuredTags`, `sidebarRatings`, `youtubeVideos`.
+
+Neu:
+- `firstQuestType`: enum `subcategory-quiz | first-choice | direct-content`
+- `outcomeGroups`: `outcomeGroup[]` (optional, nur bei Quiz-Typen)
+- `reflectionQuestions`: `question[]` (optional, Pfad A für Q1)
+- `referenceExamples`: `referenceExample[]` (optional, Pfad B für Q1)
+- `inspireMeRecommendation`: `recommendation` (optional, der „Inspiriere mich!"-Default)
+- `quests`: `reference[]` → quest-Dokumente, geordnet
+- `closingBridge`: portableText (Editorial-Text der finalen Bridge-Quest)
+
+Validierung:
+- `subcategory-quiz`: `outcomeGroups` ≥2 mit Labels, `reflectionQuestions` ≥1
+- `first-choice`: `outcomeGroups` ≥2 (Labels optional), `reflectionQuestions` ≥1
+- `direct-content`: keine Q1-Felder Pflicht
+
+#### `quest`
+
+Eigenes Dokument (Wiederverwendung, individuelle URLs, Studio-Performance).
+
+```
+quest {
+  title, slug
+  card: reference
+  phaseKey: enum [verstehen | einstieg | spielen | vertiefen | custom]
+  customPhaseLabel: string (optional)
+  order: number
+  questType: enum (siehe oben)
+  estimatedDuration: { min, max, unit }
+  progressType: enum [single-action | multi-stage]
+  socialThreshold: enum [none | low | medium | high]
+  defaultContent: questContent
+  variants: variant[]  (optional, pro outcomeGroup)
+}
+```
+
+#### `partner` — neu
+
+```
+partner {
+  name
+  partnerType: enum [affiliate-merchant | content-partner | community-partner | retailer]
+  logo
+  baseUrl
+  affiliateConfig: { tag, urlTemplate, attributionNote }
+  defaultRegion: enum [DE | AT | CH | EU | global]
+  notes: text (intern)
+  isActive: boolean
+}
+```
+
+#### `recommendation` — Objekt-Typ
+
+```
+recommendation {
+  category: string         // "Reaper Bones"
+  specificItem: string     // "Magier-Figur aus dem Learn-to-Paint-Kit"
+  reasoning: portableText  // didaktisch + Editorial-Stimme
+  pedagogicalNote: portableText (optional)
+  image (optional)
+  priceEstimate: string (optional)
+  accessLinks: accessLink[]                     // ≥1
+  alternatives: recommendationAlternative[]     // optional
+}
+```
+
+#### `accessLink` — Objekt-Typ
+
+```
+accessLink {
+  label: string                       // "Bei Amazon ansehen"
+  url: url (optional)                 // direkter Link …
+  partner: reference (optional)       // … oder via Partner
+  partnerProductId: string (optional) // wird ins urlTemplate eingesetzt
+  linkType: enum [purchase | stream | library | venue | external-info]
+  price: string (optional, falls vom Partner-Default abweichend)
+}
+```
+
+#### Weitere Objekt-Typen
+
+- `recommendationAlternative`: kompakte Empfehlung mit `whyAlternative`-Begründung (ein Absatz: „Wenn dir … wichtiger ist, dann das hier — aber …")
+- `outcomeGroup`: `key`, `label`, `shortDescription`, `profileTagsBoost`, `recommendation`
+- `question` + `option`: für Reflexions-Quiz; Optionen haben gewichtete `outcomeGroupHints` (z.B. 0.7 für Tiefe Strategie, 0.3 für Smart und zugänglich) und `profileTagsBoost`
+- `referenceExample`: `title`, `subtitle`, `image`, `profileTagsBoost`, `outcomeGroupHints`
+- `questContent`: `body`, `videos`, `recommendation`, `reflectionPrompts`, `acquireOptions`, `socialHelpers`, `creationGuide`, `completionHint`
+- `socialHelper`: `helperType` (`wording-template | community-link | venue-suggestion | tool`), `title`, `content`, `externalLink`
+- `variant`: `outcomeGroupKey`, `content` (überschreibt defaultContent), `titleOverride` (optional)
+
+### Frontend-Logik (drei neue Funktionen)
+
+1. `scoreOutcomeGroup(answers, references)` — summiert gewichtete Stimmen aus Pfad A und Pfad B; liefert die führende Outcome Group.
+2. `resolveQuestContent(quest, selectedOutcomeGroupKey)` — gibt `variants.find(v => v.outcomeGroupKey === selected)?.content ?? quest.defaultContent`.
+3. `buildAccessUrl(accessLink, partners)` — wenn Partner referenziert, baut URL aus Template; sonst nimmt `url` direkt.
+
+### UI-Anforderungen
+
+- **Phasen-Gruppierung** als zweite Ebene im Card-View (4 Phasen mit jeweils 3–8 Quests darunter). Leere Phasen werden nicht gerendert.
+- **„In Bearbeitung"-Status** zwischen offen und abgeschlossen für `acquire`- und `social-organize`-Quests, die real Tage/Wochen dauern können.
+- **Multi-stage-Quests** brauchen Checkpoint-Anzeige (z.B. Anime: „Folge 1 ✓ — Folge 3 ✓ — Serienende ☐").
+
+### Studio-UX-Empfehlungen
+
+- Card-Editor mit eingebetteter, sortierbarer Quest-Liste (Custom Structure Builder)
+- Variant-Editor mit Tab-Layout pro Outcome Group
+- Recommendation-Inspector als Preview-Komponente (zeigt Empfehlung wie im Frontend)
+- Partner-Quick-Add aus dem Recommendation-Editor heraus
+
+### Beispiel-Pfade (vier Cards konzeptionell durchgespielt)
+
+| Card | Quest 1 Typ | Outcome Groups | Quest-Zahl (Dominant-Pfad) |
+|---|---|---|---|
+| Brettspiele | subcategory-quiz | 3 | 14 (Tiefe Strategie) |
+| Anime | subcategory-quiz | 3 | 15 (Komplex und erwachsen) |
+| D&D | subcategory-quiz | 3 | 16 (Geschichten und Figuren) |
+| Miniaturen | first-choice | 4 + Inspiriere mich | 18 (Bemalen pur) |
+
+Die vollständigen Quest-Texte und Empfehlungs-Inhalte für diese vier Pfade liegen in den Konzept-Notizen vor und werden beim Implementation-Start als erste konkrete Sanity-Inhalte gepflegt.
+
+### Migrations-Pfad
+
+Bestehende Card-Felder bleiben unverändert; neue Felder sind alle optional. Schema kann sofort deployed werden, ohne dass bestehende v1-Cards brechen.
+
+Editorial-Arbeit pro Card (nach Schema-Deployment):
+1. `firstQuestType` setzen
+2. `outcomeGroups` definieren (wo zutreffend)
+3. `reflectionQuestions` schreiben
+4. `referenceExamples` kuratieren (optional)
+5. `inspireMeRecommendation` schreiben
+6. Vollständigen Quest-Pfad als `quest`-Dokumente anlegen
+
+Bestehende v1-Quest-Inhalte werden per `.mjs`-Migrationsskript zu neuen `quest`-Dokumenten überführt.
+
+---
+
 ## Repository & Operations
 
 **Repository:** https://github.com/lofterGIT/SidequestSociety
@@ -272,15 +527,19 @@ Alle Skripte lesen `SANITY_API_TOKEN` aus `.env.local` – **niemals hartcodiere
 - Matching-Logik (regelbasiert) implementiert
 - Tech-Stack entschieden und aufgesetzt: Next.js 16 + Tailwind v4 + Sanity
 - 6 Side Quest Cards veröffentlicht (D&D, Magic, Anime, Brettspiele, Miniatur-Bemalen, Solo-RPGs)
-- Quest-System mit sequenziellem Fortschritt (localStorage)
+- Quest-System v1 mit sequenziellem Fortschritt (localStorage)
 - Editorial-Design-System: Fraunces + Inter, gedämpftes Gold, Lucide-Icons, asymmetrisches Layout
 - PortableText-Renderer mit eigener Editorial-Typografie
 - Repository-Setup mit env-basierter Token-Verwaltung
 - 5-Fragen-Quiz im Sanity Studio voll editierbar
+- **Quest-Architektur v2 spezifiziert** (siehe oben): drei Q1-Typen, Mikro-Quests, vier Phasen, Outcome Groups, begründete Empfehlungen, Partner-Schema. Vier Cards konzeptionell durchgespielt (Brettspiele, Anime, D&D, Miniaturen)
 
 ### ❌ Offen
+- **Quest-Architektur v2 implementieren** (Sanity-Schema + Frontend-Logik + Studio-UX) — höchste Priorität
+- **Editorial-Content für v2 erstellen**: pro Card outcome groups, reflection questions, reference examples, inspireMe-Empfehlung, vollständiger Mikro-Quest-Pfad
+- **Partner-Dokumenttyp aktivieren** für Affiliate- und Kooperations-Management
 - Schematische Quest-Illustrationen (Phase 1: erste Test-Illustration anstehend)
-- Sanity-Schema-Erweiterung um `illustration`-Feld pro Quest (offene Entscheidung)
+- Sanity-Schema-Erweiterung um `illustration`-Feld pro Quest (offene Entscheidung, kann mit v2-Schema mitgehen)
 - Vercel-Deployment
 - User-Login / Auth-System (geplant: Switch von localStorage zu Account-basiert via `useUserProgress` Hook)
 - Badges-System
@@ -292,12 +551,15 @@ Alle Skripte lesen `SANITY_API_TOKEN` aus `.env.local` – **niemals hartcodiere
 
 ## Nächste Schritte (priorisiert)
 
-1. **Erste Test-Illustration** (Drybrushing-Quest in Miniatur-Bemalen) – Stil validieren
-2. **Sanity-Schema** um `illustration`-Feld pro Quest erweitern (wenn Stil passt)
-3. **5–8 Quest-Illustrationen** für die erklärungsbedürftigsten Schritte produzieren
-4. **Vercel-Deployment** vorbereiten
-5. **Test mit echten Nutzer:innen** – Kernfrage: Verstehen sie sofort, was sie tun sollen?
-6. **Ersten Creator manuell einbinden**
+1. **Sanity-Schema v2 implementieren** — neue Dokumenttypen (`quest`, `partner`), Card-Erweiterung, alle Objekt-Typen (recommendation, accessLink, outcomeGroup, etc.) gemäß Spezifikation. Schema-Deployment ist non-breaking (alle neuen Felder optional).
+2. **Frontend-Logik v2**: `scoreOutcomeGroup`, `resolveQuestContent`, `buildAccessUrl` implementieren. Card-View um Phasen-Gruppierung und Multi-Stage-Quest-Checkpoints erweitern.
+3. **Studio-UX-Anpassungen**: Custom Structure Builder für Card+Quest-Verbindung, Variant-Tab-Editor, Recommendation-Inspector.
+4. **Erste Card komplett auf v2 migrieren** — empfohlen: Brettspiele (durchgespielter Referenz-Pfad). Editorial-Content (outcome groups, reflection questions, reference examples, inspireMe-Empfehlung, vollständiger Mikro-Quest-Pfad) in Sanity pflegen.
+5. **Weitere Cards auf v2 migrieren** (Anime, D&D, Miniaturen — Pfade durchgespielt).
+6. **Erste Test-Illustration** (Drybrushing-Quest in Miniatur-Bemalen) – Stil validieren, ggf. parallel zu v2-Implementation.
+7. **Vercel-Deployment** vorbereiten.
+8. **Test mit echten Nutzer:innen** – Kernfrage: Verstehen sie sofort, was sie tun sollen?
+9. **Ersten Creator manuell einbinden**.
 
 ---
 
