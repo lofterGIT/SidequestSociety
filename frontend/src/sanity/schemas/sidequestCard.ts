@@ -5,11 +5,12 @@ export const sidequestCard = defineType({
   title: 'Side Quest Card',
   type: 'document',
   fields: [
+    // ─── Identität ─────────────────────────────────────────────────────────────
     defineField({
       name: 'title',
       title: 'Titel',
       type: 'string',
-      description: 'Name des Hobbys (z.B. "Dungeons & Dragons")',
+      description: 'Name des Hobbys (z.B. „Dungeons & Dragons")',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -23,11 +24,11 @@ export const sidequestCard = defineType({
       name: 'einstieg',
       title: 'Einstiegssatz',
       type: 'text',
-      description: '"[Hobby] ist etwas für dich, wenn du …"',
+      description: '„[Hobby] ist etwas für dich, wenn du …"',
       validation: (Rule) => Rule.required(),
     }),
 
-    // ─── Bewertungssystem ────────────────────────────────────────────────────
+    // ─── Bewertungssystem (Sidebar) ───────────────────────────────────────────
     defineField({
       name: 'bewertung',
       title: 'Bewertungssystem',
@@ -37,7 +38,7 @@ export const sidequestCard = defineType({
           name: 'spielerzahl',
           title: 'Spielerzahl',
           type: 'string',
-          description: 'z.B. "1", "2", "2–4", "3–6"',
+          description: 'z.B. „1", „2–4", „Solo"',
           placeholder: '2–4',
         }),
         defineField({
@@ -81,12 +82,12 @@ export const sidequestCard = defineType({
       ],
     }),
 
-    // ─── Tags (Matching-System) ──────────────────────────────────────────────
+    // ─── Tags (strukturiert) ──────────────────────────────────────────────────
     defineField({
       name: 'tags',
-      title: 'Tags (Matching)',
+      title: 'Tags (strukturiert)',
       type: 'object',
-      description: 'Grundlage des Personalisierungs-Systems – sorgfältig ausfüllen!',
+      description: 'Strukturierte Tag-Dimensionen für die Editorial-Übersicht. Das Matching läuft über matchTags.',
       fields: [
         defineField({
           name: 'themenwelt',
@@ -139,67 +140,25 @@ export const sidequestCard = defineType({
       ],
     }),
 
-    // ─── Inhalt ──────────────────────────────────────────────────────────────
+    // ─── Match-Tags (flach, für Quiz-Matching) ────────────────────────────────
+    defineField({
+      name: 'matchTags',
+      title: 'Match-Tags (Quiz-Matching)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Flache Tag-Liste, die mit dem Quiz-Profil des Nutzers verglichen wird. Verwendet dieselben Tag-Begriffe wie die Quiz-Antworten.',
+    }),
+
+    // ─── Inhalt ────────────────────────────────────────────────────────────────
     defineField({
       name: 'inhalt',
       title: 'Inhaltlicher Einstieg',
       type: 'array',
       of: [{ type: 'block' }],
-      description: 'Was ist das? Warum macht es Spaß?',
+      description: 'Was ist das? Warum macht es Spaß? Wird auf der Card-Übersichtsseite oder in Q02 verwendet.',
     }),
 
-    // ─── Konkreter Einstieg / Erste Schritte ─────────────────────────────────
-    defineField({
-      name: 'einstiegsprodukte',
-      title: 'Erste Schritte',
-      type: 'array',
-      of: [
-        {
-          type: 'object',
-          fields: [
-            defineField({ name: 'name', title: 'Titel des Schritts', type: 'string' }),
-            defineField({ name: 'beschreibung', title: 'Beschreibung', type: 'text' }),
-          ],
-        },
-      ],
-    }),
-
-    // ─── Empfohlene Produkte (Affiliate) ─────────────────────────────────────
-    defineField({
-      name: 'empfohleneProdukte',
-      title: 'Empfohlene Produkte (Affiliate)',
-      type: 'array',
-      of: [
-        {
-          type: 'object',
-          fields: [
-            defineField({ name: 'name', title: 'Produktname', type: 'string' }),
-            defineField({ name: 'beschreibung', title: 'Warum dieses Produkt?', type: 'text' }),
-            defineField({ name: 'amazonLink', title: 'Amazon Affiliate Link', type: 'url' }),
-            defineField({ name: 'preis', title: 'Ungefährer Preis (€)', type: 'number' }),
-          ],
-        },
-      ],
-    }),
-
-    // ─── Medien ───────────────────────────────────────────────────────────────
-    defineField({
-      name: 'medien',
-      title: 'Medienintegration (YouTube)',
-      type: 'array',
-      of: [
-        {
-          type: 'object',
-          fields: [
-            defineField({ name: 'titel', title: 'Titel', type: 'string' }),
-            defineField({ name: 'youtubeUrl', title: 'YouTube URL', type: 'url' }),
-            defineField({ name: 'beschreibung', title: 'Kurzbeschreibung', type: 'string' }),
-          ],
-        },
-      ],
-    }),
-
-    // ─── Creator Layer ────────────────────────────────────────────────────────
+    // ─── Creator Layer ─────────────────────────────────────────────────────────
     defineField({
       name: 'creatorLayer',
       title: 'Creator Layer',
@@ -210,81 +169,71 @@ export const sidequestCard = defineType({
       ],
     }),
 
-    // ─── Quest-System ─────────────────────────────────────────────────────────
+    // ─── Quest-Architektur v2 ──────────────────────────────────────────────────
+    defineField({
+      name: 'firstQuestType',
+      title: 'Quest-1-Typ',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Subcategory Quiz (Spielarten-Quiz)', value: 'subcategory-quiz' },
+          { title: 'First Choice (Motivations-Quiz)', value: 'first-choice' },
+          { title: 'Direct Content (Q1 ist normale Content-Quest)', value: 'direct-content' },
+        ],
+        layout: 'radio',
+      },
+      description: 'Bestimmt, welche Art von Q1 die Card hat.',
+    }),
+
+    defineField({
+      name: 'outcomeGroups',
+      title: 'Outcome Groups',
+      type: 'array',
+      of: [{ type: 'outcomeGroup' }],
+      description: 'Die internen Spielarten der Card. Bei subcategory-quiz mit sichtbaren Labels, bei first-choice meist intern. Bei direct-content leer lassen.',
+    }),
+
+    defineField({
+      name: 'reflectionQuestions',
+      title: 'Reflection-Questions (Pfad A)',
+      type: 'array',
+      of: [{ type: 'reflectionQuestion' }],
+      description: 'Vignette-Fragen für Pfad A des Q1-Quiz. Typisch: 2 Fragen.',
+      validation: (Rule) => Rule.max(3),
+    }),
+
+    defineField({
+      name: 'referenceExamples',
+      title: 'Reference-Examples (Pfad B)',
+      type: 'array',
+      of: [{ type: 'referenceExample' }],
+      description: 'Kuratierte Multi-Select-Beispiele für Pfad B des Q1-Quiz. Optional — wenn weggelassen, hat Q1 nur Pfad A.',
+    }),
+
+    defineField({
+      name: 'inspireMeRecommendation',
+      title: '„Inspiriere mich!"-Empfehlung',
+      type: 'recommendation',
+      description: 'Die Default-Empfehlung, wenn der Nutzer „Inspiriere mich!" wählt.',
+    }),
+
     defineField({
       name: 'quests',
-      title: 'Quest-System',
-      description: 'Schritt-für-Schritt Quests die den Nutzer ans Hobby heranführen (werden sequenziell freigeschaltet)',
+      title: 'Quests (Referenzen)',
       type: 'array',
-      of: [
-        {
-          type: 'object',
-          fields: [
-            defineField({
-              name: 'titel',
-              title: 'Quest-Titel',
-              type: 'string',
-              description: 'Kurzer Auftrag, z.B. "Entscheide dich für ein Starter Set"',
-            }),
-            defineField({
-              name: 'beschreibung',
-              title: 'Beschreibung',
-              type: 'text',
-              description: 'Ausführliche Erklärung was der Nutzer tun soll und warum',
-            }),
-            defineField({
-              name: 'tipps',
-              title: 'Tipps zur Quest',
-              type: 'array',
-              of: [{ type: 'string' }],
-              description: 'Konkrete Hilfestellungen – werden als Liste angezeigt',
-            }),
-            defineField({
-              name: 'videos',
-              title: 'Videos zu dieser Quest',
-              type: 'array',
-              of: [{
-                type: 'object',
-                fields: [
-                  defineField({ name: 'titel', title: 'Titel', type: 'string' }),
-                  defineField({ name: 'youtubeUrl', title: 'YouTube URL', type: 'url' }),
-                  defineField({ name: 'beschreibung', title: 'Kurzbeschreibung', type: 'string' }),
-                ],
-              }],
-            }),
-            defineField({
-              name: 'produkte',
-              title: 'Produkte zu dieser Quest',
-              type: 'array',
-              of: [{
-                type: 'object',
-                fields: [
-                  defineField({ name: 'name', title: 'Produktname', type: 'string' }),
-                  defineField({ name: 'beschreibung', title: 'Warum dieses Produkt?', type: 'text' }),
-                  defineField({ name: 'amazonLink', title: 'Amazon Affiliate Link', type: 'url' }),
-                  defineField({ name: 'preis', title: 'Ungefährer Preis (€)', type: 'number' }),
-                ],
-              }],
-            }),
-            defineField({ name: 'communityLink', title: 'Community / Discord Link', type: 'url' }),
-          ],
-          preview: {
-            select: { title: 'titel' },
-          },
-        },
-      ],
+      of: [{ type: 'reference', to: [{ type: 'quest' }] }],
+      description: 'Geordnete Referenzen auf die Mikro-Quests dieser Card. Werden als eigene Dokumente gepflegt.',
     }),
 
-    // ─── Matching-Tags (flache Liste für Quiz-Matching) ───────────────────────
     defineField({
-      name: 'matchTags',
-      title: 'Match-Tags (für Quiz-Matching)',
+      name: 'closingBridge',
+      title: 'Closing Bridge (optional)',
       type: 'array',
-      of: [{ type: 'string' }],
-      description: 'Flache Tag-Liste die mit dem Quiz-Profil des Nutzers verglichen wird. Je mehr Dimensionen abgedeckt werden, desto überraschender die Matches. Verwendet dieselben Tag-Begriffe wie die Quiz-Antworten.',
+      of: [{ type: 'block' }],
+      description: 'Editorial-Text der finalen Bridge-Quest („Geh in die Tiefe"). Kann hier zentral oder direkt im letzten Quest-Dokument gepflegt werden.',
     }),
 
-    // ─── Metadaten ────────────────────────────────────────────────────────────
+    // ─── Metadaten ─────────────────────────────────────────────────────────────
     defineField({
       name: 'bild',
       title: 'Titelbild',
@@ -298,6 +247,7 @@ export const sidequestCard = defineType({
       initialValue: false,
     }),
   ],
+
   preview: {
     select: { title: 'title', media: 'bild' },
   },

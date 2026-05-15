@@ -13,3 +13,6 @@ Thumbs.db
 
 # Claude Code
 .claude/
+
+# Sanity-Backup-Snapshots (point-in-time, regenerierbar via backup-v1-data.mjs)
+frontend/backups/

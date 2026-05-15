@@ -45,6 +45,11 @@ export const quizDataQuery = groq`
 }
 `
 
+// ─── Card-Detail Query (v2) ──────────────────────────────────────────────────
+// Holt die Card mitsamt ihrer Outcome Groups, Q1-Quiz-Felder und Quest-Referenzen.
+// Die Quest-Dokumente werden mit ihrem vollständigen Content (defaultContent + variants)
+// dereferenziert, sodass das Frontend kein zweites Roundtrip braucht.
+
 export const cardBySlugQuery = groq`
   *[_type == "sidequestCard" && slug.current == $slug][0] {
     _id,
@@ -54,10 +59,35 @@ export const cardBySlugQuery = groq`
     bild,
     bewertung,
     tags,
+    matchTags,
     inhalt,
-    einstiegsprodukte,
-    empfohleneProdukte,
-    medien,
+
+    firstQuestType,
+    outcomeGroups[] {
+      key,
+      label,
+      shortDescription,
+      profileTagsBoost,
+      recommendation,
+    },
+    reflectionQuestions[] {
+      question,
+      options[] {
+        text,
+        outcomeGroupHints,
+        profileTagsBoost,
+      }
+    },
+    referenceExamples[] {
+      title,
+      subtitle,
+      image,
+      profileTagsBoost,
+      outcomeGroupHints,
+    },
+    inspireMeRecommendation,
+    closingBridge,
+
     creatorLayer {
       tipp,
       creator-> {
@@ -68,6 +98,20 @@ export const cardBySlugQuery = groq`
         socialLinks,
       }
     },
-    quests,
+
+    "quests": quests[]-> {
+      _id,
+      title,
+      slug,
+      phaseKey,
+      customPhaseLabel,
+      order,
+      questType,
+      estimatedDuration,
+      progressType,
+      socialThreshold,
+      defaultContent,
+      variants,
+    } | order(order asc),
   }
 `

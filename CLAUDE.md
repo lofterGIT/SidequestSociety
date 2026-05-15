@@ -518,59 +518,194 @@ Alle Skripte lesen `SANITY_API_TOKEN` aus `.env.local` – **niemals hartcodiere
 
 ---
 
-## Aktueller Projektstand
+## Aktueller Projektstand (v2 vollständig implementiert)
 
-### ✅ Erledigt
+### ✅ Erledigt — Foundation
 - Brand: Konzept, Zielgruppe, Claim, Prämisse definiert
 - Personalisierungssystem (Quiz + Tag-Matching) live
-- Tagging-Architektur definiert und implementiert (strukturiert + flach)
-- Matching-Logik (regelbasiert) implementiert
-- Tech-Stack entschieden und aufgesetzt: Next.js 16 + Tailwind v4 + Sanity
-- 6 Side Quest Cards veröffentlicht (D&D, Magic, Anime, Brettspiele, Miniatur-Bemalen, Solo-RPGs)
-- Quest-System v1 mit sequenziellem Fortschritt (localStorage)
+- Tagging-Architektur definiert und implementiert (strukturiert + flach + kanonische Tag-Listen für Outcome Groups)
+- Matching-Logik (regelbasiert) implementiert: Score = `|userTags ∩ cardTags| / |cardTags|`
+- Tech-Stack: Next.js 16 + Tailwind v4 + Sanity (Project `uctk51pk`)
 - Editorial-Design-System: Fraunces + Inter, gedämpftes Gold, Lucide-Icons, asymmetrisches Layout
 - PortableText-Renderer mit eigener Editorial-Typografie
 - Repository-Setup mit env-basierter Token-Verwaltung
 - 5-Fragen-Quiz im Sanity Studio voll editierbar
-- **Quest-Architektur v2 spezifiziert** (siehe oben): drei Q1-Typen, Mikro-Quests, vier Phasen, Outcome Groups, begründete Empfehlungen, Partner-Schema. Vier Cards konzeptionell durchgespielt (Brettspiele, Anime, D&D, Miniaturen)
+- `.mjs`-Skripte für Sanity-Daten-Management (alle Token-frei via `process.env`)
+
+### ✅ Erledigt — Quest-Architektur v2 (komplett umgesetzt)
+- **Sanity-Schema v2 deployed** — neue Dokumenttypen `quest` und `partner`, 11 wiederverwendbare Objekt-Typen (recommendation, accessLink, outcomeGroup, outcomeGroupHint, reflectionQuestion, reflectionOption, referenceExample, questContent, variant, recommendationAlternative, socialHelper). Card-Erweiterung um v2-Felder (firstQuestType, outcomeGroups, reflectionQuestions, referenceExamples, inspireMeRecommendation, quests-Refs, closingBridge). Non-breaking Migration: v1-Daten als JSON-Backup gesichert, v1-only-Felder aus Sanity-Dokumenten entfernt.
+- **Frontend-Logik v2 implementiert** — `scoreOutcomeGroup`, `resolveQuestContent`, `filterQuestsForOutcomeGroup`, `suggestOutcomeGroupFromProfile` in `src/lib/questResolver.ts`. Pro-Card-Progress-Hook `useCardProgress` mit localStorage-Persistenz. Komponente `QuestSystemV2` als Client-Side-Orchestrator.
+- **Alle 6 Cards auf v2 migriert mit task-orientierten Quests** — jede Quest enthält eine konkrete Handlung (kein pures Editorial), Reihenfolge folgt vier Phasen (Verstehen → Einstieg → Spielen/Erleben → Vertiefen):
+  - **Moderne Brettspiele** (subcategory-quiz, 12 Quests, 3 Outcome Groups) — inkl. Brettspielcafé-Liste mit 8 DACH-Locations
+  - **Anime** (subcategory-quiz, 11 Quests, 3 Outcome Groups) — multi-stage Watching mit Folgen-Checkpoints
+  - **Dungeons & Dragons** (subcategory-quiz, 12 Quests, 3 Outcome Groups) — Gruppensuche mit LFG-Wording-Templates
+  - **Magic: The Gathering** (subcategory-quiz, 11 Quests, 3 Outcome Groups) — MTG Arena als path-übergreifende Probier-Quest
+  - **Miniatur-Bemalen** (first-choice, 14 Quests, 5 Motivationen) — jede Maltechnik als eigene Quest
+  - **Solo-RPGs** (direct-content, 10 Quests, kein Q01-Quiz) — Ironsworn als kostenloser Einstieg
+- **Interaktiver Q01-Quiz im Frontend** — Pfad A (Reflexionsfragen mit Vignetten), Pfad B (Reference Examples Multi-Select), Inspire-Me-Pfad mit Wingspan/Ironsworn/etc.
+- **Sequenzieller Quest-Stream mit Erfolgsmomenten** — aktuelle Quest expandiert, abgeschlossene kollabiert mit Häkchen, gesperrte gedimmt mit Schloss; „Quest abschließen"-Button + Trophäen-Celebration am Ende
+- **Variant-Resolver** — pro Outcome Group eigene Quest-Inhalte (z.B. Q05 Brettspiele: Castles of Burgundy vs. Azul vs. Just One); Skip-Variants für Pfade, die bestimmte Quests nicht brauchen
+- **Plattform-Quiz ↔ Card-Q01 verknüpft** — `suggestOutcomeGroupFromProfile` matched die globalen Quiz-Tags gegen `profileTagsBoost` der Outcome Groups; bei klarem Sieger zeigt Pre-Suggestion-Screen statt direktem Quiz
+- **Editorial-Markdown-Quellen** in `content/cards/*.md` für alle 6 Cards, synchron mit Sanity
 
 ### ❌ Offen
-- **Quest-Architektur v2 implementieren** (Sanity-Schema + Frontend-Logik + Studio-UX) — höchste Priorität
-- **Editorial-Content für v2 erstellen**: pro Card outcome groups, reflection questions, reference examples, inspireMe-Empfehlung, vollständiger Mikro-Quest-Pfad
-- **Partner-Dokumenttyp aktivieren** für Affiliate- und Kooperations-Management
-- Schematische Quest-Illustrationen (Phase 1: erste Test-Illustration anstehend)
-- Sanity-Schema-Erweiterung um `illustration`-Feld pro Quest (offene Entscheidung, kann mit v2-Schema mitgehen)
-- Vercel-Deployment
-- User-Login / Auth-System (geplant: Switch von localStorage zu Account-basiert via `useUserProgress` Hook)
-- Badges-System
-- Test mit echten Nutzer:innen
-- Creator-System: Auswahlprozess, Guidelines, Revenue Share
-- Mehr Cards (jenseits der aktuellen 6)
+- **Auth-System** — geplant, nie umgesetzt. localStorage als einziger State-Layer ist fragil für Multi-Week-Journeys.
+- **Analytics** — kein Funnel-Tracking, kein Verständnis von Abbruch-Mustern.
+- **Mobile-First-Design** — UI ist Desktop-Demo-first entwickelt, mobile Performance nicht optimiert.
+- **Schematische Quest-Illustrationen** (Phase 1: erste Test-Illustration anstehend).
+- **Sanity-Schema-Erweiterung um `illustration`-Feld pro Quest** (offene Entscheidung).
+- **Vercel-Deployment** vorbereitet, aber nicht durchgeführt.
+- **Test mit echten Nutzer:innen** — qualitative Interviews + quantitative Funnel-Analyse ausstehend.
+- **Creator-System** komplett offen (Auswahlprozess, Guidelines, Revenue Share).
+- **Katalog-Expansion** — aktuell 6 Cards, was strukturell zu wenig ist (siehe Post-Mortem).
 
 ---
 
-## Nächste Schritte (priorisiert)
+## Post-Mortem-Diagnose (hypothetisch nach 6 Monaten am Markt)
 
-1. **Sanity-Schema v2 implementieren** — neue Dokumenttypen (`quest`, `partner`), Card-Erweiterung, alle Objekt-Typen (recommendation, accessLink, outcomeGroup, etc.) gemäß Spezifikation. Schema-Deployment ist non-breaking (alle neuen Felder optional).
-2. **Frontend-Logik v2**: `scoreOutcomeGroup`, `resolveQuestContent`, `buildAccessUrl` implementieren. Card-View um Phasen-Gruppierung und Multi-Stage-Quest-Checkpoints erweitern.
-3. **Studio-UX-Anpassungen**: Custom Structure Builder für Card+Quest-Verbindung, Variant-Tab-Editor, Recommendation-Inspector.
-4. **Erste Card komplett auf v2 migrieren** — empfohlen: Brettspiele (durchgespielter Referenz-Pfad). Editorial-Content (outcome groups, reflection questions, reference examples, inspireMe-Empfehlung, vollständiger Mikro-Quest-Pfad) in Sanity pflegen.
-5. **Weitere Cards auf v2 migrieren** (Anime, D&D, Miniaturen — Pfade durchgespielt).
-6. **Erste Test-Illustration** (Drybrushing-Quest in Miniatur-Bemalen) – Stil validieren, ggf. parallel zu v2-Implementation.
-7. **Vercel-Deployment** vorbereiten.
-8. **Test mit echten Nutzer:innen** – Kernfrage: Verstehen sie sofort, was sie tun sollen?
-9. **Ersten Creator manuell einbinden**.
+Strategische Bewertung: Wenn die Plattform 6 Monate live wäre und wenig zufriedene Nutzer:innen hätte, wären die Gründe vermutlich folgende. Diese Diagnose dient als Grundlage für die v3-Roadmap unten.
+
+### Strukturelle Probleme
+
+**Mathematischer Überraschungs-Mangel.** Der Claim „Dein nächstes Hobby kennst du noch nicht" verlangt einen Möglichkeitsraum, in dem genuine Empfehlungen entstehen können. Mit 6 Cards — fünf davon tabletop-adjacent — ist Überraschung strukturell ausgeschlossen. Für Bildungsbürger:innen unter 40 sind alle sechs Kategorien bekannt.
+
+**Persona-Fata-Morgana.** „Der Komplexe" wurde nie validiert. Die beschriebene demografische Schicht (gehobener Bildung, kulturell anschlussfähig, ohne Hobby, mit Selbstreflexion über diese Lücke, bereit eine Plattform statt eines Freundes zu fragen) ist sehr schmal. Vermutlich 1-2% der erreichbaren Bevölkerung.
+
+**Drei-fach-halb-Produkt.** Wir kombinieren Magazin-Tiefe (Editorial-Restraint, 30k+ Wörter pro Card), App-Mechanik (Sequenzielle Quests, Häkchen, Fortschritt) und Affiliate-Blog-Monetarisierung — bedienen aber keine dieser drei Zielgruppen ganz.
+
+### Operationale Probleme
+
+**Phase-1-Funnel kollabiert vor Phase 2.** Q02-Q03 (Watch + Digital probieren) sind passiv, leicht. Q04+ (Café besuchen, Mitspieler:innen finden, Spiel kaufen, erste echte Partie) sind realweltliche Commitment-Schritte. Hypothese: <10% der Nutzer:innen schaffen Phase 2.
+
+**LocalStorage als einziger State-Layer** ist für Multi-Week-Journeys unangemessen. Datenverlust bei Browser-/Geräte-Wechsel.
+
+**Kanonisches Tag-System fehlt.** Drei parallele Tag-Vokabulare (Quiz-Answer-Tags, Card matchTags, Outcome-Group profileTagsBoost) überlappen unvollständig. Die Plattform-Quiz-Card-Q01-Verknüpfung feuert nur bei zufälligem Tag-Overlap, nicht systematisch.
+
+**Mobile-Erfahrung unterentwickelt.** Editorial-Layout wurde im Desktop-Demo entwickelt. Auf Mobile rendert das asymmetrische Sidebar-Layout schlecht, Editorial-Schriften wirken weniger sauber.
+
+**Affiliate-Links sind Suchanfragen, keine ASINs.** Editorial verspricht Präzision („Castles of Burgundy, Basisspiel von Stefan Feld"), Link führt zu Amazon-Suchergebnis-Seite. Vertrauensbruch in jedem einzelnen Affiliate-Klick.
+
+**Analytik-Blindheit.** Wir wissen nicht, wo Nutzer:innen aussteigen. Iteration ohne Daten = Schuss ins Dunkle.
+
+### Strategische Probleme
+
+**Editorial-Investition zu früh, zu tief.** ~50.000 Wörter Editorial-Content über 6 Cards. Schwer iterierbar, kein A/B-Testing möglich. Die hochpräzise Tonart („Editorial Restraint mit dezenter Wärme") ist fragil und nicht skalierbar.
+
+**Cross-Card-Discovery nie gebaut.** Die genuine USP — „du magst Schach, also probier Solo-RPGs (weil ähnliche Denkstruktur)" — existiert nur konzeptionell. Die Plattform produziert intra-Card-Matches (Subkategorie innerhalb eines Hobbys), nicht inter-Card-Empfehlungen.
+
+**Community nach außen verlagert.** Jede Card endet mit Verweis auf BGG, r/anime, MAL etc. Wir geben unsere Nutzer:innen ab, sobald sie sozial einsteigen. Kein Social Proof innerhalb der Plattform.
+
+**Business-Modell nie festgelegt.** Affiliate, Magazin, App, Wirecutter-Clone — Elemente aus allen vier sind drin, keines ist vollständig.
+
+---
+
+## v3-Roadmap (20 konkrete TODOs)
+
+Geordnet nach strategischer Priorität. Phase 0 blockt alles andere — wir wiederholen die Hauptfehler nicht.
+
+### Strategische Vorentscheidungen *(2 Tage, blockt alles)*
+
+**TODO 1** — Business-Modell festlegen. Workshop mit Unit-Economics-Modellierung für drei Optionen (Magazin-Abo / Tool-Freemium / Affiliate-Blog). *Akzeptanz:* dokumentiertes Modell mit Conversion-Annahmen.
+
+**TODO 2** — Zielpersona re-validieren. 15 strukturierte Interviews mit Persona-Kandidaten + 5 Kontroll-Interviews. *Akzeptanz:* Persona-Dokument basierend auf realen Aussagen.
+
+**TODO 3** — Katalog-Scope definieren. 25 Kandidaten-Hobbys auswählen, davon 6 Carry-Over aus v2. *Akzeptanz:* Liste mit Begründung pro Kandidat.
+
+### Phase 0 — Validation *(4 Wochen, blockt Build-Phase)*
+
+**TODO 4** — Paper-Prototyping mit 25 Karteikarten und 10 Testnutzer:innen. Frage: „Welche Empfehlung hat dich überrascht?" *Akzeptanz:* Wenn <30% Überraschung erleben, Kern-Hypothese gescheitert — Re-Strategie.
+
+**TODO 5** — Mobile-Wireframes für eine Card (Brettspiele) komplett im 375×812-Format. Test mit 5 Personen auf eigenen Phones. *Akzeptanz:* Quiz + Phase-1-Quest auf Mobile ohne Frustration absolviert.
+
+**TODO 6** — Wirtschaftlichkeits-Modell rechnen. Sensitivity-Analyse zu Conversion-Rates. *Akzeptanz:* realistisches Volumen-Break-Even.
+
+### Phase 1 — Foundation Reset *(4 Wochen)*
+
+**TODO 7** — Account-System einführen. NextAuth.js + Magic-Link via Resend. `useUserProgress` auf API-Calls umstellen. *Effort:* 5 Tage.
+
+**TODO 8** — Analytics einbauen (Plausible oder Posthog). Funnel-Events: quiz_started, quiz_completed, card_viewed, quest_started, quest_completed, affiliate_clicked, user_returned_after_24h. *Effort:* 3 Tage.
+
+**TODO 9** — Kanonische Tag-Taxonomie definieren (40-60 Tags in 5 Dimensionen). Sanity-Schema-Validation: alle drei Tag-Systeme dürfen nur aus der Taxonomie schöpfen. Migration bestehender Cards. *Effort:* 1 Woche.
+
+**TODO 10** — Mobile-First Design-System. Alle Komponenten primär für 375px. Touch-Targets ≥44px. Lighthouse-Mobile-Score ≥85. *Effort:* 2 Wochen.
+
+### Phase 2 — Katalog-Expansion *(8-12 Wochen, parallel zur Phase 1)*
+
+**TODO 11** — 19 neue Hobby-Cards in 4er-Tranchen produzieren. Empfohlene Tranchen: T1 *(adult mainstream)* — Cycling, Photography, Cooking, Sourdough. T2 *(outdoor/contemplative)* — Bouldering, Birdwatching, Astronomy, Plants. T3 *(craft/aesthetic)* — Knitting, Bookbinding, Pottery, Vinyl. T4 *(physical practice)* — Skiing, Climbing, Trail-Running, Yoga. T5 *(culinary)* — Bartending, Wine, Coffee, Cheese-making. *Effort:* 7-10 Wochen Editorial-Arbeit.
+
+**TODO 12** — Editorial-Tiefe pro Card reduzieren. Cap: max. 4.000 Wörter Body + max. 12 Quests + max. 30% Variant-Body relativ zu Default. Bridge nur als kurzer Schluss-Absatz. *Effort:* in TODO 11 enthalten.
+
+### Phase 3 — Cross-Card Discovery Engine *(4-6 Wochen)*
+
+**TODO 13** — Cross-Card-Matching im Frontend rendern. Quiz-Ergebnis-Seite zeigt Top-3 erwartete + 1 echte Überraschung („Du würdest [Card] nicht selbst gewählt haben — aber dein Profil hat 7 Tags gemeinsam"). *Effort:* 2 Wochen.
+
+**TODO 14** — Inter-Card-Bridge-Quests. Jede Card-Bridge bekommt Link zu mindestens einer thematisch verwandten anderen Card mit editorial begründeter Brücke. *Effort:* Editorial pro Card + Renderer-Anpassung.
+
+### Phase 4 — Community-Minimum *(4 Wochen)*
+
+**TODO 15** — Anonymisierte Aktivitäts-Signale auf jeder Card. Counter für Quest-Begin/Abschluss, regionale Aktivität. *Effort:* 1 Woche.
+
+**TODO 16** — Optional Foto-Showcase für Make-Kategorien (Miniaturen, Pottery, Sourdough, Photography). Pro Card ein Karussell mit Auth-verpflichteten Uploads. *Effort:* 2 Wochen.
+
+### Aktiv Loswerden *(parallel, kontinuierlich)*
+
+**TODO 17** — localStorage-only-Persistenz abschalten. Nach TODO 7 mit erledigt.
+
+**TODO 18** — Pre-Suggestion-Screen reformulieren. Statt „Wir empfehlen [Pfad]" → Top-3-Outcome-Groups mit matched Tags, Nutzer:in wählt aktiv. *Effort:* 3 Tage.
+
+**TODO 19** — „Inspire Me!"-Pfad mit Dominant-Path verschmelzen. Neues Card-Feld `dominantPath`. Inspire-Me-Klick setzt outcomeGroupKey auf dominantPath. *Effort:* 2 Tage.
+
+**TODO 20** — Variants-System auf das Wesentliche reduzieren. Variants nur noch für Q5 (Decide/Acquire) und Q13/14 (Bridge). *Effort:* 1 Woche Migration.
+
+---
+
+## Aktiv behalten und stärken
+
+- **Editorial-Schreib-Qualität** — die Substanz ist das Asset. Auf Newsletter/Substack-Kanal repackagen als Marketing.
+- **„Jede Quest = Aufgabe"-Prinzip** — zentraler struktureller Insight, nicht aufweichen.
+- **4-Phasen-Skelett** — als Content-Modell behalten, als UI-Pflicht abschwächen.
+- **Quest-Resolver-Architektur** — `scoreOutcomeGroup`, `resolveQuestContent`, `suggestOutcomeGroupFromProfile` sind sauber gebaut. Bleiben.
+- **Sanity als CMS** — Studio bietet ausreichend für Editorial-Workflow.
+- **Lucide + Fraunces/Inter Design-System** — visuelle Identität bleibt.
+
+---
+
+## Reihenfolge & Timeline
+
+| Wochen | Phase |
+|---|---|
+| 1-2 | TODO 1-3 (Strategische Vorentscheidungen) |
+| 3-6 | TODO 4-6 (Validation) — *parallel:* TODO 7-10 starten |
+| 7-10 | TODO 7-10 finalisieren |
+| 7-18 | TODO 11-12 (Katalog) — *parallel zu Phase 1/3* |
+| 11-16 | TODO 13-14 (Discovery Engine) |
+| 17-20 | TODO 15-16 (Community-Minimum) |
+| Kontinuierlich | TODO 17-20 (Aktiv Loswerden) |
+
+**Realistische Timeline für v3-Launch: ~5 Monate**, mit hartem Stop nach Phase 0 (TODO 1-6). Wenn die Validation zeigt, dass die Grundhypothese gescheitert ist, ist das ein gutes Ergebnis — besser jetzt erkennen als weitere 6 Monate Arbeit reinstecken.
+
+---
+
+## Übergangsstrategie für bestehende Plattform
+
+Während v3 entwickelt wird, drei Optionen für v2:
+1. **Live lassen** — Risiko: schlechter Eindruck verfestigt sich
+2. **Sunset-Page** — *„Wir bauen v3, Newsletter-Anmeldung"* sammelt eine Vorhut
+3. **Reduzieren auf 2-3 Cards mit Premium-Editorial** — Beta als kuratiertes Magazin weiterlaufen lassen
+
+Empfehlung: Option 2 oder 3. Option 1 verlängert nur das Reputations-Problem.
 
 ---
 
 ## Offene Fragen
-- Creator-System: Auswahlprozess, Guidelines, Revenue Share
-- Onboarding-Quiz: finale Validierung mit echten Nutzer:innen ausstehend
-- Auth-Migration: Wann Switch von localStorage zu Account-basiert? Welcher Provider (NextAuth, Clerk, Supabase)?
-- Illustrationen: Eigenproduktion oder externe Illustrator:in beauftragen?
+- Welche der drei Übergangsoptionen für v2 (siehe oben)?
+- Wer macht die 15 Persona-Interviews und in welchem Zeitrahmen?
+- Externes Editorial-Team für die 19 neuen Cards oder einzelne:r Autor:in?
+- Auth-Provider final: NextAuth (eigene Implementierung), Clerk (managed, kostenpflichtig), Supabase (managed mit Free Tier)?
+- Welche Analytics-Plattform: Plausible (Selbst-gehostet) oder Posthog (mehr Features)?
 
 ## Kritische Risiken
-- **Tagging-Qualität:** Schlechte Tags = schlechtes Matching = kein USP
-- **Fokusverlust:** Nicht gleichzeitig alles bauen
-- **Balance:** Zu nerd-lastig → verliert Einsteiger. Zu mainstream → verliert Glaubwürdigkeit
-- **Editorial vs Funktional:** Design-Anspruch („Quiet Authority") darf Conversion nicht abwürgen – CTAs müssen klar bleiben
+- **Validation-Ignorierung:** Wenn TODO 4 zeigt, dass die Kern-Hypothese gescheitert ist, dem Ergebnis trauen statt weitermachen.
+- **Katalog-Verzögerung:** 19 Cards in 10 Wochen erfordert disziplinierte Produktion. Wenn Editorial-Standards aus v2 1:1 übernommen werden, dauert es doppelt so lang.
+- **Foundation-Skip:** Auth + Analytics + Tag-Taxonomie sind Infrastruktur, nicht Features. Versuchung, sie zu überspringen, ist groß und war v2-Versagen.
+- **Business-Modell-Drift:** Nach TODO 1 das Modell durchziehen. Wenn wir wieder „auch noch Affiliate dazu" sagen, wiederholen wir den Drei-fach-Halb-Fehler.
