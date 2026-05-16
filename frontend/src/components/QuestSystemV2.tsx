@@ -501,10 +501,9 @@ function Q01Quiz({
           {og?.label ?? resolvedKey}
         </h3>
         {og?.shortDescription && (
-          <p className="text-[var(--foreground-muted)] text-lg leading-relaxed mb-8">{og.shortDescription}</p>
+          <p className="text-[var(--foreground-muted)] text-lg leading-relaxed mb-10">{og.shortDescription}</p>
         )}
-        {og?.recommendation ? <RecommendationBlock rec={og.recommendation as Recommendation} /> : null}
-        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={confirmReflection}
             className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--background)] font-medium text-sm hover:bg-[var(--accent-hover)] transition-colors"
@@ -727,7 +726,7 @@ function QuestStream({
 
       {/* Phasen */}
       <div className="space-y-16">
-        {PHASE_ORDER.map((phaseKey, phaseIdx) => {
+        {PHASE_ORDER.map((phaseKey) => {
           const phaseQuests = byPhase.get(phaseKey)
           if (!phaseQuests?.length) return null
 
@@ -740,14 +739,11 @@ function QuestStream({
 
           return (
             <section key={phaseKey}>
-              <header className="mb-6 flex items-baseline gap-4 pb-3 border-b border-[var(--border-subtle)]">
-                <span className="numeral text-sm text-[var(--foreground-subtle)]">Phase {num(phaseIdx + 1)}</span>
-                <div>
-                  <h3 className="font-display text-xl font-semibold tracking-tight">{meta?.label ?? phaseKey}</h3>
-                  {meta?.description && (
-                    <p className="text-sm text-[var(--foreground-muted)] mt-1">{meta.description}</p>
-                  )}
-                </div>
+              <header className="mb-6 pb-3 border-b border-[var(--border-subtle)]">
+                <h3 className="font-display text-xl font-semibold tracking-tight">{meta?.label ?? phaseKey}</h3>
+                {meta?.description && (
+                  <p className="text-sm text-[var(--foreground-muted)] mt-1">{meta.description}</p>
+                )}
               </header>
 
               <div className="space-y-4">

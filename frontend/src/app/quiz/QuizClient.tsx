@@ -85,8 +85,8 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
       <div className="min-h-[80vh] flex flex-col items-center justify-center px-6 text-center">
         <div className="w-10 h-10 rounded-full border border-[var(--accent)] border-t-transparent animate-spin mb-8" />
         <p className="font-display text-2xl mb-2">Wir lesen dein Profil…</p>
-        <p className="text-[var(--foreground-subtle)] text-sm tabular-nums">
-          {selectedTags.length} Tags · {cards.length} Hobbys im Vergleich
+        <p className="text-[var(--foreground-subtle)] text-sm">
+          Gleich siehst du, welche Hobbys zu dir passen.
         </p>
       </div>
     )
