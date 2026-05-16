@@ -10,6 +10,8 @@ import {
 import { RichText } from './PortableTextRenderer'
 import { useCardProgress } from '@/hooks/useCardProgress'
 import { useUserProgress } from '@/hooks/useUserProgress'
+import { useUserPreferences } from '@/hooks/useUserPreferences'
+import { getRelatedCards, type CardForMatching } from '@/lib/matching'
 import {
   scoreOutcomeGroup, resolveQuestContent, filterQuestsForOutcomeGroup,
   suggestOutcomeGroupFromProfile, INSPIRE_ME_KEY,
@@ -61,6 +63,11 @@ interface QuestContent {
   tipps?: string[]
   multiStageCheckpoints?: Array<{ _key: string; label: string; note?: string }>
   completionHint?: string
+  reflectionAbort?: {
+    label?: string
+    jumpToQuestOrder?: number
+    preferenceSavePrompt?: boolean
+  }
 }
 
 interface Quest extends QuestLike {
@@ -83,6 +90,16 @@ interface Quest extends QuestLike {
   }>
 }
 
+interface RelatedCard {
+  card: {
+    _id: string
+    title: string
+    slug: { current: string }
+    einstieg: string
+  }
+  sharedTags: string[]
+}
+
 interface QuestSystemV2Props {
   cardSlug: string
   cardTitle: string
@@ -93,6 +110,10 @@ interface QuestSystemV2Props {
   inspireMeRecommendation?: Recommendation
   closingBridge?: unknown
   quests: Quest[]
+  /** Tags der aktuellen Card — für Cross-Card-Empfehlungen */
+  currentCardTags?: string[]
+  /** Alle Cards der Plattform — für Related-Cards-Berechnung */
+  allCards?: CardForMatching[]
 }
 
 // ─── Konstanten ───────────────────────────────────────────────────────────────
@@ -652,15 +673,17 @@ interface StreamProps {
   quests: Quest[]
   outcomeGroupKey: string | null
   closingBridge?: unknown
+  relatedCards?: RelatedCard[]
   completedQuestIds: string[]
   onCompleteQuest: (id: string) => void
   onResetFromQuest: (id: string, orderedIds: string[]) => void
   onResetAll: () => void
+  onReflectionAbort?: (jumpToOrder: number, savePreference: boolean) => void
 }
 
 function QuestStream({
-  cardTitle, quests, outcomeGroupKey, closingBridge,
-  completedQuestIds, onCompleteQuest, onResetFromQuest, onResetAll,
+  cardTitle, quests, outcomeGroupKey, closingBridge, relatedCards,
+  completedQuestIds, onCompleteQuest, onResetFromQuest, onResetAll, onReflectionAbort,
 }: StreamProps) {
   const [expandedDone, setExpandedDone] = useState<Set<string>>(new Set())
 
@@ -817,14 +840,29 @@ function QuestStream({
                         </header>
                         <div className="px-8 py-7 space-y-8">
                           <QuestContentBody content={resolved.content as QuestContent} />
-                          <div className="pt-4 border-t border-[var(--border-subtle)]">
+                          <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row gap-3">
                             <button
                               onClick={() => onCompleteQuest(q._id)}
-                              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--background)] font-medium text-sm hover:bg-[var(--accent-hover)] transition-colors"
+                              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--background)] font-medium text-sm hover:bg-[var(--accent-hover)] transition-colors"
                             >
                               <Check size={14} strokeWidth={2} />
                               Quest abschließen
                             </button>
+                            {(resolved.content as QuestContent)?.reflectionAbort?.label
+                              && (resolved.content as QuestContent)?.reflectionAbort?.jumpToQuestOrder != null
+                              && onReflectionAbort && (
+                                <button
+                                  onClick={() =>
+                                    onReflectionAbort(
+                                      (resolved.content as QuestContent).reflectionAbort!.jumpToQuestOrder!,
+                                      !!(resolved.content as QuestContent).reflectionAbort!.preferenceSavePrompt,
+                                    )
+                                  }
+                                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-[var(--border)] hover:border-[var(--foreground-muted)] text-sm text-[var(--foreground-muted)]"
+                                >
+                                  {(resolved.content as QuestContent).reflectionAbort!.label}
+                                </button>
+                              )}
                           </div>
                         </div>
                       </article>
@@ -884,6 +922,43 @@ function QuestStream({
           <RichText value={closingBridge} />
         </section>
       )}
+
+      {/* Cross-Card-Empfehlungen — wenn allDone und related Cards vorhanden */}
+      {allDone && !!relatedCards?.length && (
+        <section className="mt-12 pt-12 border-t border-[var(--border-subtle)]">
+          <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-4 font-medium">
+            <ArrowRight size={12} strokeWidth={1.5} /> Was als nächstes?
+          </p>
+          <h3 className="font-display text-2xl font-semibold tracking-tight mb-2">
+            Diese Cards könnten dich auch interessieren
+          </h3>
+          <p className="text-sm text-[var(--foreground-muted)] mb-6">
+            Basierend auf den Themen, die {cardTitle} mit anderen Hobbys teilt.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {relatedCards.map((r) => (
+              <a
+                key={r.card._id}
+                href={`/cards/${r.card.slug.current}`}
+                className="group block rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)]/40 p-5 hover:border-[var(--accent)]/40 hover:bg-[var(--surface)]/60 transition-colors"
+              >
+                <h4 className="font-display text-lg font-semibold tracking-tight mb-2 group-hover:text-[var(--accent)] transition-colors">
+                  {r.card.title}
+                </h4>
+                <p className="text-sm text-[var(--foreground-muted)] leading-snug mb-3 line-clamp-2">
+                  {r.card.einstieg}
+                </p>
+                {r.sharedTags.length > 0 && (
+                  <p className="text-xs text-[var(--foreground-subtle)]">
+                    Verbindung durch: {r.sharedTags.slice(0, 3).join(', ')}
+                    {r.sharedTags.length > 3 && ` und ${r.sharedTags.length - 3} weitere`}
+                  </p>
+                )}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
@@ -893,8 +968,15 @@ function QuestStream({
 export function QuestSystemV2({
   cardSlug, cardTitle, firstQuestType, outcomeGroups,
   reflectionQuestions, referenceExamples, inspireMeRecommendation,
-  closingBridge, quests,
+  closingBridge, quests, currentCardTags, allCards,
 }: QuestSystemV2Props) {
+  const { prefs, recordTagSignal } = useUserPreferences()
+
+  // Cross-Card-Empfehlungen mit User-Preferences-Filter
+  const relatedCards = (currentCardTags && allCards)
+    ? getRelatedCards(cardSlug, currentCardTags, allCards, 2, prefs.dismissedCards)
+        .map((r) => ({ card: r.card, sharedTags: r.sharedTags }))
+    : []
   const { progress, mounted, setOutcomeGroup, completeQuest, resetFromQuest, resetAll } = useCardProgress(cardSlug)
   const { progress: userProgress } = useUserProgress()
 
@@ -935,10 +1017,23 @@ export function QuestSystemV2({
           quests={quests}
           outcomeGroupKey={progress.outcomeGroupKey}
           closingBridge={closingBridge}
+          relatedCards={relatedCards}
           completedQuestIds={progress.completedQuestIds}
           onCompleteQuest={completeQuest}
           onResetFromQuest={resetFromQuest}
           onResetAll={resetAll}
+          onReflectionAbort={(jumpToOrder, savePreference) => {
+            const target = quests.find((q) => q.order === jumpToOrder)
+            if (!target) return
+            const orderedIds = [...quests].sort((a, b) => a.order - b.order).map((q) => q._id)
+            resetFromQuest(target._id, orderedIds)
+            if (savePreference && currentCardTags?.length) {
+              const ok = confirm(
+                `Möchtest du speichern, dass die Themen dieser Card („${currentCardTags.slice(0, 3).join(', ')}…") in Zukunft weniger empfohlen werden sollen?`,
+              )
+              if (ok) recordTagSignal(currentCardTags, 'negative')
+            }
+          }}
         />
       )}
 

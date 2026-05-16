@@ -100,6 +100,33 @@ export const questContent = defineType({
       rows: 2,
       description: 'Optionaler Hinweis, der vor dem Quest-Abschluss-Button steht.',
     }),
+    defineField({
+      name: 'reflectionAbort',
+      title: 'Reflexions-Abbruch (optional)',
+      type: 'object',
+      description: 'Nur für reflect-Quests: Wenn die Reflexion negativ ausgeht, kann der Nutzer zu einer früheren Quest zurückspringen. Optional kann das als Präferenz-Signal gespeichert werden.',
+      fields: [
+        defineField({
+          name: 'label',
+          title: 'Button-Text',
+          type: 'string',
+          description: 'z.B. „Nicht mein Ding, lass mich neu wählen"',
+        }),
+        defineField({
+          name: 'jumpToQuestOrder',
+          title: 'Zurück zu Quest-Nummer',
+          type: 'number',
+          description: 'order-Nummer der Quest, zu der zurückgesprungen wird. Alle dazwischenliegenden Quests werden zurückgesetzt.',
+        }),
+        defineField({
+          name: 'preferenceSavePrompt',
+          title: 'Präferenz-Speicherung anbieten',
+          type: 'boolean',
+          description: 'Wenn aktiviert, fragt das Frontend nach Bestätigung, ob die Tags der Card als „nicht passend" gespeichert werden sollen.',
+          initialValue: false,
+        }),
+      ],
+    }),
   ],
   preview: {
     select: { body: 'body' },

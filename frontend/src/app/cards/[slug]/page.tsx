@@ -3,7 +3,7 @@ import { cardBySlugQuery } from '@/sanity/queries'
 import { urlFor } from '@/sanity/imageUrl'
 import { RichText } from '@/components/PortableTextRenderer'
 import { InfoTooltip } from '@/components/InfoTooltip'
-import { QuestSystemV2 } from '@/components/QuestSystemV2'
+import { CardDismissControl } from '@/components/CardDismissControl'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -92,10 +92,19 @@ export default async function CardPage({ params }: Props) {
               </div>
             </div>
 
-            {/* CTA-Slot: zum Quest-System (sobald v2 gerendert wird) */}
+            {/* Dismiss-Control */}
+            <div className="pt-2 border-t border-[var(--border-subtle)]">
+              <CardDismissControl
+                cardSlug={slug}
+                cardTitle={card.title}
+                cardTags={card.matchTags ?? []}
+              />
+            </div>
+
+            {/* CTA-Slot: zur Quest-Subpage */}
             {hasV2Quests && (
-              <a
-                href="#quests"
+              <Link
+                href={`/cards/${slug}/quests`}
                 className="group block rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-subtle)] p-5 hover:bg-[var(--accent)]/10 transition-colors"
               >
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--accent)] mb-2 font-medium">
@@ -111,7 +120,7 @@ export default async function CardPage({ params }: Props) {
                   Loslegen
                   <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                 </span>
-              </a>
+              </Link>
             )}
           </aside>
         )}
@@ -180,21 +189,28 @@ export default async function CardPage({ params }: Props) {
         </div>
       </div>
 
-      {/* ── QUEST-SYSTEM v2 ─────────────────────────────────────── */}
+      {/* ── CTA zur Quest-Subpage ───────────────────────────────── */}
       {hasV2Quests && (
         <>
           <div className="divider mb-16" />
-          <QuestSystemV2
-            cardSlug={slug}
-            cardTitle={card.title}
-            firstQuestType={card.firstQuestType}
-            outcomeGroups={card.outcomeGroups}
-            reflectionQuestions={card.reflectionQuestions}
-            referenceExamples={card.referenceExamples}
-            inspireMeRecommendation={card.inspireMeRecommendation}
-            closingBridge={card.closingBridge}
-            quests={card.quests}
-          />
+          <section className="text-center max-w-2xl mx-auto">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-4 font-medium">
+              Side Quest System
+            </p>
+            <h2 className="font-display text-4xl font-semibold tracking-tight mb-4">
+              Bereit für deine Side Quest?
+            </h2>
+            <p className="text-[var(--foreground-muted)] mb-8 leading-relaxed">
+              {card.quests.length} Quests führen dich Schritt für Schritt ins Hobby. Quiz, Pfad-Wahl, dann sequenzielle Aufgaben — dein Fortschritt wird gespeichert.
+            </p>
+            <Link
+              href={`/cards/${slug}/quests`}
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[var(--accent)] text-[var(--background)] font-medium hover:bg-[var(--accent-hover)] transition-colors"
+            >
+              Side Quest beginnen
+              <ArrowRight size={16} />
+            </Link>
+          </section>
         </>
       )}
     </article>

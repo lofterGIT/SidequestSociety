@@ -7,8 +7,9 @@ import {
   ArrowRight, ArrowLeft,
   Users, Clock, Layers, Euro,
 } from 'lucide-react'
-import { matchCards, explainMatch, type CardForMatching } from '@/lib/matching'
+import { matchCards, explainMatch, extractQuizActiveTags, type CardForMatching } from '@/lib/matching'
 import { useUserProgress } from '@/hooks/useUserProgress'
+import { useUserPreferences } from '@/hooks/useUserPreferences'
 import { urlFor } from '@/sanity/imageUrl'
 import { getQuizIcon } from '@/lib/quizIcons'
 
@@ -45,8 +46,11 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [visible, setVisible] = useState(true)
   const { saveQuizResult } = useUserProgress()
+  const { prefs } = useUserPreferences()
 
-  const results = phase === 'results' ? matchCards(selectedTags, cards) : []
+  const results = phase === 'results'
+    ? matchCards(selectedTags, cards, extractQuizActiveTags(fragen), prefs)
+    : []
 
   function transition(fn: () => void) {
     setVisible(false)
