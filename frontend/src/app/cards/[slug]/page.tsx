@@ -36,7 +36,7 @@ export default async function CardPage({ params }: Props) {
   const hasV2Quests = card.quests?.length > 0
 
   return (
-    <article className="max-w-6xl mx-auto px-6 py-12">
+    <article className="max-w-6xl mx-auto px-5 sm:px-6 py-10 sm:py-12">
 
       {/* ── BACK LINK ─────────────────────────────────────────────── */}
       <Link
@@ -48,24 +48,25 @@ export default async function CardPage({ params }: Props) {
       </Link>
 
       {/* ── HEADER ────────────────────────────────────────────────── */}
-      <header className="max-w-3xl mb-16">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-6 font-medium">
+      <header className="max-w-3xl mb-12 sm:mb-16">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-5 sm:mb-6 font-medium">
           Side Quest Card
         </p>
-        <h1 className="font-display text-5xl sm:text-6xl font-semibold tracking-tight leading-[1.05] mb-8">
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.05] mb-6 sm:mb-8">
           {card.title}
         </h1>
-        <p className="text-xl text-[var(--foreground-muted)] leading-relaxed font-display italic">
+        <p className="text-lg sm:text-xl text-[var(--foreground-muted)] leading-relaxed font-display italic">
           {card.einstieg}
         </p>
       </header>
 
       {/* ── ASYMMETRISCHES LAYOUT: Sidebar + Content ─────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-16 mb-20">
+      {/* Auf Mobile: Content zuerst (order-1), Sidebar darunter (order-2). */}
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-10 lg:gap-16 mb-16 sm:mb-20">
 
         {/* ── SIDEBAR: Bewertung ─────────────────────────────────── */}
         {b && (
-          <aside className="lg:sticky lg:top-8 lg:self-start space-y-8">
+          <aside className="order-2 lg:order-1 lg:sticky lg:top-8 lg:self-start space-y-8">
             <div>
               <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-5 font-medium">
                 Auf einen Blick
@@ -126,7 +127,7 @@ export default async function CardPage({ params }: Props) {
         )}
 
         {/* ── CONTENT ────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-16">
+        <div className="order-1 lg:order-2 min-w-0 space-y-12 sm:space-y-16">
 
           {/* Inhalt */}
           {card.inhalt && (
@@ -192,12 +193,12 @@ export default async function CardPage({ params }: Props) {
       {/* ── CTA zur Quest-Subpage ───────────────────────────────── */}
       {hasV2Quests && (
         <>
-          <div className="divider mb-16" />
+          <div className="divider mb-12 sm:mb-16" />
           <section className="text-center max-w-2xl mx-auto">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-4 font-medium">
               Side Quest System
             </p>
-            <h2 className="font-display text-4xl font-semibold tracking-tight mb-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mb-4">
               Bereit für deine Side Quest?
             </h2>
             <p className="text-[var(--foreground-muted)] mb-8 leading-relaxed">
@@ -205,7 +206,7 @@ export default async function CardPage({ params }: Props) {
             </p>
             <Link
               href={`/cards/${slug}/quests`}
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[var(--accent)] text-[var(--background)] font-medium hover:bg-[var(--accent-hover)] transition-colors"
+              className="inline-flex items-center gap-2 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-[var(--accent)] text-[var(--background)] font-medium hover:bg-[var(--accent-hover)] transition-colors"
             >
               Side Quest beginnen
               <ArrowRight size={16} />

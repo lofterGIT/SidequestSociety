@@ -789,7 +789,7 @@ function QuestStream({
                       <article key={q._id} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/30 overflow-hidden">
                         <button
                           onClick={() => toggleDone(q._id)}
-                          className="w-full flex items-center gap-5 px-6 py-4 hover:bg-[var(--surface)]/60 transition-colors text-left"
+                          className="w-full flex items-center gap-4 sm:gap-5 px-5 sm:px-6 py-4 hover:bg-[var(--surface)]/60 transition-colors text-left"
                         >
                           <div className="shrink-0 w-7 h-7 rounded-full bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center">
                             <Check size={14} strokeWidth={2} className="text-[var(--accent)]" />
@@ -803,7 +803,7 @@ function QuestStream({
                           </span>
                         </button>
                         {isExpanded && (
-                          <div className="px-8 py-6 border-t border-[var(--border-subtle)]">
+                          <div className="px-5 sm:px-8 py-6 border-t border-[var(--border-subtle)]">
                             <QuestContentBody content={resolved.content as QuestContent} />
                             <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
                               <button
@@ -824,21 +824,21 @@ function QuestStream({
                   if (isCurrent) {
                     return (
                       <article key={q._id} className="rounded-xl border border-[var(--accent)]/30 bg-[var(--surface)] overflow-hidden">
-                        <header className="px-8 pt-8 pb-5 border-b border-[var(--border-subtle)]">
-                          <div className="flex items-baseline gap-4 mb-3">
+                        <header className="px-5 sm:px-8 pt-6 sm:pt-8 pb-5 border-b border-[var(--border-subtle)]">
+                          <div className="flex items-baseline gap-3 sm:gap-4 mb-3 flex-wrap">
                             <span className="numeral text-2xl text-[var(--accent)]">{num(q.order)}</span>
-                            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[var(--accent)] font-medium">
+                            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[var(--accent)] font-medium flex-wrap">
                               <TypeIcon size={11} strokeWidth={1.5} />
                               <span>{typeMeta.label}</span>
                               {duration && <span>· {duration}</span>}
                               <span>· aktive Quest</span>
                             </div>
                           </div>
-                          <h4 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
+                          <h4 className="font-display text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight leading-tight">
                             {displayTitle}
                           </h4>
                         </header>
-                        <div className="px-8 py-7 space-y-8">
+                        <div className="px-5 sm:px-8 py-6 sm:py-7 space-y-7 sm:space-y-8">
                           <QuestContentBody content={resolved.content as QuestContent} />
                           <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row gap-3">
                             <button
@@ -872,7 +872,7 @@ function QuestStream({
                   // ── Locked ────────────────────────────────────────────
                   return (
                     <article key={q._id} className="rounded-xl border border-[var(--border-subtle)] opacity-40">
-                      <div className="flex items-center gap-5 px-6 py-4">
+                      <div className="flex items-center gap-4 sm:gap-5 px-5 sm:px-6 py-4">
                         <div className="shrink-0 w-7 h-7 rounded-full border border-[var(--border)] flex items-center justify-center">
                           <Lock size={11} strokeWidth={1.5} className="text-[var(--foreground-subtle)]" />
                         </div>
@@ -895,9 +895,9 @@ function QuestStream({
 
       {/* Abschluss-Celebration */}
       {allDone && (
-        <section className="mt-16 text-center px-8 py-12 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-subtle)]">
+        <section className="mt-12 sm:mt-16 text-center px-5 sm:px-8 py-10 sm:py-12 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-subtle)]">
           <Trophy size={32} strokeWidth={1.5} className="text-[var(--accent)] mx-auto mb-4" />
-          <p className="font-display text-3xl font-semibold tracking-tight mb-3">
+          <p className="font-display text-2xl sm:text-3xl font-semibold tracking-tight mb-3">
             Side Quest abgeschlossen
           </p>
           <p className="text-[var(--foreground-muted)] max-w-md mx-auto leading-relaxed mb-6">

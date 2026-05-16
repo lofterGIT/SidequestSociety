@@ -20,27 +20,27 @@ export default async function CardQuestsPage({ params }: Props) {
   if (!card) notFound()
 
   return (
-    <article className="max-w-4xl mx-auto px-6 py-12">
+    <article className="max-w-4xl mx-auto px-5 sm:px-6 py-10 sm:py-12">
 
       {/* Back-Link */}
       <Link
         href={`/cards/${slug}`}
-        className="inline-flex items-center gap-2 text-sm text-[var(--foreground-subtle)] hover:text-[var(--accent)] transition-colors mb-12"
+        className="inline-flex items-center gap-2 text-sm text-[var(--foreground-subtle)] hover:text-[var(--accent)] transition-colors mb-10 sm:mb-12"
       >
         <ArrowLeft size={14} />
         Zurück zur Card-Übersicht
       </Link>
 
       {/* Header */}
-      <header className="mb-12 max-w-3xl">
+      <header className="mb-10 sm:mb-12 max-w-3xl">
         <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-4 font-medium">
           Side Quest System
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-tight mb-4">
+        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4">
           {card.title}
         </h1>
         {card.einstieg && (
-          <p className="text-[var(--foreground-muted)] text-lg leading-relaxed font-display italic">
+          <p className="text-[var(--foreground-muted)] text-base sm:text-lg leading-relaxed font-display italic">
             {card.einstieg}
           </p>
         )}

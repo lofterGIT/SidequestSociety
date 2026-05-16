@@ -518,7 +518,7 @@ Alle Skripte lesen `SANITY_API_TOKEN` aus `.env.local` – **niemals hartcodiere
 
 ---
 
-## Aktueller Projektstand (v2 vollständig implementiert)
+## Aktueller Projektstand (Mai 2026)
 
 ### ✅ Erledigt — Foundation
 - Brand: Konzept, Zielgruppe, Claim, Prämisse definiert
@@ -548,16 +548,65 @@ Alle Skripte lesen `SANITY_API_TOKEN` aus `.env.local` – **niemals hartcodiere
 - **Plattform-Quiz ↔ Card-Q01 verknüpft** — `suggestOutcomeGroupFromProfile` matched die globalen Quiz-Tags gegen `profileTagsBoost` der Outcome Groups; bei klarem Sieger zeigt Pre-Suggestion-Screen statt direktem Quiz
 - **Editorial-Markdown-Quellen** in `content/cards/*.md` für alle 6 Cards, synchron mit Sanity
 
+### ✅ Erledigt — User-Preferences, Card-Dismissal, Reflection-Branching
+- **`useUserPreferences`-Hook** mit `positiveTags` / `negativeTags` / `dismissedCards` (localStorage `sqs-user-preferences-v1`)
+- **`CardDismissControl`-Modal** mit zwei Pfaden: „Kenne ich schon" (→ positive Tag-Boost) vs. „Mag ich nicht" (→ negative Tag-Penalty). Reaktivieren möglich.
+- **Matching berücksichtigt Preferences**: Boost +0.2 / Penalty -0.3 pro Tag, dismissed Cards komplett ausgeschlossen.
+- **Reflection-Branching umgesetzt**: `reflectionAbort`-Feld im `questContent`-Schema (Label + jumpToQuestOrder + preferenceSavePrompt). Alle 7 reflect-Quests befüllt mit didaktisch entschiedenen Jump-Targets und kontextspezifischer Präferenz-Speicherung (z.B. Anime Q06 nach 1 Folge: kein Save, Q09 nach kompletter Serie: Save).
+
+### ✅ Erledigt — TF-IDF-Matching + Quiz-Tag-Rebalance
+- **TF-IDF-Gewichtung**: Score = sharedWeight / √normWeight. Seltene Card-Tags zählen mehr als Allerwelts-Tags.
+- **Active-Tags-Normalisierung**: nur Quiz-erreichbare Card-Tags fließen in den Nenner — verhindert Verzerrung durch „tote" Card-Tags.
+- **Inflation-Filter**: Tags die in ≥ `floor(n/2)+2` Cards vorkommen → IDF=0 (vorher `+1`, bewusst gelockert damit Tags wie „Weltenbau" in 4/6 Cards noch Discriminationskraft behalten).
+- **Quiz um 19 neue Tags erweitert** (Tiefgang, Reflexion, Wissen, Prozess, Hände, Logik, Verbindung, Gemeinschaft, Ausdruck, Neugier, Entdeckung, Rückzug, Buch/Podcast, Nachmachen, Beobachtung, Routine, Imagination, Perfektion, Optimierung) — damit auch Brettspiele / Miniaturen / Solo-RPGs im Matching gefunden werden, die vorher 0–1% Top-1 hatten.
+- **Bugfix Solo-RPGs**: `niedrige-Einstiegshürde` (Bindestrich) → `niedrige Einstiegshürde` (Quiz-Konvention).
+- **Aktuelle Verteilung** (TF-IDF, 960 Quiz-Kombinationen): Brettspiele 29%, Miniaturen 26%, Solo-RPGs 22%, D&D 17%, Magic 5%, Anime 1%. Anime-Schwäche ist kein Matching-Bug mehr, sondern strukturelle Tag-Überlappung mit Solo-RPGs.
+
+### ✅ Erledigt — Quest-Stream-Subpage + Cross-Card-Discovery
+- **Card-Detail (`/cards/[slug]`)** zeigt nur noch Editorial + Sidebar-Stats + Dismiss-Control; eigene CTA leitet zu `/cards/[slug]/quests`. Trennt Lese- von Tu-Erlebnis.
+- **Quest-Subpage** ist isoliert vom Card-Editorial — voller Quest-Stream, eigene Header-Komponente.
+- **Cross-Card-Empfehlungen** via `getRelatedCards` (IDF-gewichtete Tag-Überschneidung, dismissed Cards excluded) — werden im QuestSystemV2 nach Quest-Abschluss als „Diese Cards passen zu deinem Profil" gerendert.
+
+### ✅ Erledigt — Mobile-First-Pass (Mai 2026)
+- **Layout-Reihenfolge auf Card-Detail invertiert**: auf Mobile kommt der Editorial-Content zuerst, Sidebar (Stats, CTA, Dismiss) darunter. Auf `lg:` greift das klassische asymmetrische Layout.
+- **Quest-Card-Paddings entdichtet**: `px-8` → `px-5 sm:px-8`, `pt-8` → `pt-6 sm:pt-8`, `py-7` → `py-6 sm:py-7` durchgängig in QuestSystemV2.
+- **Quiz-Result-Cards**: Bild von `w-20` auf `w-16` auf Mobile, `p-7 gap-5` → `p-5 sm:p-7 gap-4 sm:gap-5`, Headline `text-2xl` → `text-xl sm:text-2xl`. Vorher waren auf 375px nur ~220px für Content übrig.
+- **Cards-Liste**: Nummer-Spalte `w-8` → `w-6 sm:w-8`, Card-Titel `text-3xl` → `text-2xl sm:text-3xl`, Listen-Gap `gap-8` → `gap-4 sm:gap-8`.
+- **Headline-Skala durchgängig responsive**: `text-4xl sm:text-5xl md:text-6xl` statt fixer Desktop-Größen.
+- **Navigation**: Padding & Gap responsive (`px-5 sm:px-8`, `gap-5 sm:gap-8`).
+- **viewport-Export** in `layout.tsx`: `width=device-width, initialScale=1, themeColor=#0F0E0C` — Brand-Farbe für Mobile-Status-Bar.
+- **Touch-Targets**: alle primären CTAs ≥44px durch `py-3` / `py-4`.
+- **Offen**: Lighthouse-Mobile-Score messen, Test auf echtem Endgerät (braucht Cross-Device-Setup).
+
+### ✅ Erledigt — Supabase-Auth-Foundation (Phase A — Mai 2026)
+**Auth-Provider-Entscheidung**: Supabase (statt NextAuth / Clerk), weil Auth + DB + RLS in einer Plattform und Free-Tier (50k MAU + 500MB DB) lange tragen.
+
+Code-Foundation steht:
+- `@supabase/supabase-js` + `@supabase/ssr` installiert
+- `src/lib/supabase/client.ts` — Browser-Client für Client-Components
+- `src/lib/supabase/server.ts` — Server-Client für RSC / Route-Handler (`await cookies()` für Next 16)
+- `src/lib/supabase/proxy.ts` + `src/proxy.ts` — Next-16-Proxy (vormals `middleware.ts`) refresht Session-Cookies bei jedem Request
+- `src/components/AuthProvider.tsx` — Client-Context mit `useAuth()` (gibt `user`, `session`, `supabase`, `loading`)
+- `src/components/HeaderAuth.tsx` — Nav-Slot mit „Anmelden" oder User-Initial + Dropdown
+- `/login` — Magic-Link-Form mit Loading-/Success-/Error-States
+- `/auth/callback` — Token-Exchange GET-Route
+- `/auth/signout` — POST-Route
+- `.env.local.example` erweitert um `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- DB-Schema vorbereitet als SQL-Block für Supabase-Konsole: drei Tabellen (`user_progress`, `card_progress`, `user_preferences`) mit RLS-Policies + `updated_at`-Trigger
+
+**Offen (Phase B)**: Hook-Migration (siehe ❌ Offen).
+
 ### ❌ Offen
-- **Auth-System** — geplant, nie umgesetzt. localStorage als einziger State-Layer ist fragil für Multi-Week-Journeys.
-- **Analytics** — kein Funnel-Tracking, kein Verständnis von Abbruch-Mustern.
-- **Mobile-First-Design** — UI ist Desktop-Demo-first entwickelt, mobile Performance nicht optimiert.
+- **Supabase Auth Phase B** — `useUserProgress` / `useCardProgress` / `useUserPreferences` auf Supabase-DB-Lesen/-Schreiben umstellen wenn `user` gesetzt. Beim ersten Login: localStorage-Inhalt einmalig in DB syncen und localStorage clearen. Optimistic Updates mit Rollback bei Fehler. *Effort: 2-3 Tage.*
+- **Cross-Device-Test-Setup** — Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:3000`) als HTTPS-Public-Tunnel; Supabase-Redirect-URLs entsprechend erweitern. Ermöglicht Magic-Link-Tests auf Mobile + Endgeräte-Layout-Validation. Alternativ ngrok. *Effort: 30 min.*
+- **Lighthouse-Mobile-Score messen** und letzte Schwachstellen fixen (Ziel ≥85). Nach Cross-Device-Setup.
+- **Analytics** — kein Funnel-Tracking. Plausible oder Posthog noch nicht entschieden.
 - **Schematische Quest-Illustrationen** (Phase 1: erste Test-Illustration anstehend).
 - **Sanity-Schema-Erweiterung um `illustration`-Feld pro Quest** (offene Entscheidung).
 - **Vercel-Deployment** vorbereitet, aber nicht durchgeführt.
 - **Test mit echten Nutzer:innen** — qualitative Interviews + quantitative Funnel-Analyse ausstehend.
 - **Creator-System** komplett offen (Auswahlprozess, Guidelines, Revenue Share).
-- **Katalog-Expansion** — aktuell 6 Cards, was strukturell zu wenig ist (siehe Post-Mortem).
+- **Katalog-Expansion** — aktuell 6 Cards, strukturell zu wenig (siehe Post-Mortem).
 
 ---
 
@@ -621,13 +670,13 @@ Geordnet nach strategischer Priorität. Phase 0 blockt alles andere — wir wied
 
 ### Phase 1 — Foundation Reset *(4 Wochen)*
 
-**TODO 7** — Account-System einführen. NextAuth.js + Magic-Link via Resend. `useUserProgress` auf API-Calls umstellen. *Effort:* 5 Tage.
+**TODO 7** — Account-System. **Phase A ✅ erledigt (Mai 2026):** Supabase als Auth-Provider gewählt (statt NextAuth/Clerk); Browser- & Server-Client, Next-16-Proxy, AuthProvider-Context, `/login` mit Magic-Link, `/auth/callback`, `/auth/signout`, `HeaderAuth`-Komponente, DB-Schema mit RLS. **Phase B ❌ offen:** Hook-Migration — `useUserProgress` / `useCardProgress` / `useUserPreferences` lesen/schreiben Supabase wenn authentifiziert; beim ersten Login localStorage → DB syncen und clearen; Optimistic Updates mit Rollback. *Effort Phase B:* 2-3 Tage.
 
 **TODO 8** — Analytics einbauen (Plausible oder Posthog). Funnel-Events: quiz_started, quiz_completed, card_viewed, quest_started, quest_completed, affiliate_clicked, user_returned_after_24h. *Effort:* 3 Tage.
 
 **TODO 9** — Kanonische Tag-Taxonomie definieren (40-60 Tags in 5 Dimensionen). Sanity-Schema-Validation: alle drei Tag-Systeme dürfen nur aus der Taxonomie schöpfen. Migration bestehender Cards. *Effort:* 1 Woche.
 
-**TODO 10** — Mobile-First Design-System. Alle Komponenten primär für 375px. Touch-Targets ≥44px. Lighthouse-Mobile-Score ≥85. *Effort:* 2 Wochen.
+**TODO 10** — Mobile-First Design-System. **Layout-Pass ✅ erledigt (Mai 2026):** Card-Detail-Order auf Mobile invertiert (Content vor Sidebar), Quest-Card-Paddings entdichtet, Quiz-Result-Cards passen jetzt auf 375px, Touch-Targets ≥44px, Headline-Skala responsive, `viewport`-Export mit Brand-`themeColor`. **❌ Offen:** Lighthouse-Mobile-Score messen (Ziel ≥85), Test auf echtem Endgerät. *Restl. Effort:* 1-2 Tage nach Cross-Device-Setup.
 
 ### Phase 2 — Katalog-Expansion *(8-12 Wochen, parallel zur Phase 1)*
 
@@ -656,6 +705,19 @@ Geordnet nach strategischer Priorität. Phase 0 blockt alles andere — wir wied
 **TODO 19** — „Inspire Me!"-Pfad mit Dominant-Path verschmelzen. Neues Card-Feld `dominantPath`. Inspire-Me-Klick setzt outcomeGroupKey auf dominantPath. *Effort:* 2 Tage.
 
 **TODO 20** — Variants-System auf das Wesentliche reduzieren. Variants nur noch für Q5 (Decide/Acquire) und Q13/14 (Bridge). *Effort:* 1 Woche Migration.
+
+### Neu hinzugefügt (Mai 2026)
+
+**TODO 21** — **Cross-Device-Test-Setup.** Cloudflare Tunnel als HTTPS-Public-Tunnel auf `localhost:3000`:
+```bash
+winget install --id Cloudflare.cloudflared
+cloudflared tunnel --url http://localhost:3000
+```
+Liefert eine `https://*.trycloudflare.com`-URL ohne Account-Pflicht. In Supabase → Authentication → URL Configuration zusätzlich als Site-URL + Redirect-URL eintragen. Ermöglicht Magic-Link-Tests auf Mobile (sonst landet der Callback auf `localhost`, was am Handy 404 ergibt) und reale Endgeräte-Layout-Validierung. *Effort: 30 min Setup, danach pro Test-Session ein Befehl.*
+
+**TODO 22** — **Anime/Solo-RPGs konzeptionell schärfen.** TF-IDF-Iteration hat gezeigt: Anime bleibt bei ~1% Top-1, weil es strukturell mit Solo-RPGs überlappt (beide: Narrativ, Charaktertiefe, Emotion, Weltenbau, Solo, passiv, Zeitflexibel, niedrige Einstiegshürde, Entspannung). Solo-RPGs hat zusätzlich Tiefgang/Reflexion/Imagination/Buch-Podcast/Schreiben. Lösung muss editorial sein, nicht algorithmisch: Anime stärker als „visuell-konsumierend, atmosphärisch" taggen, Solo-RPGs stärker als „schreibend-erschaffend, introspektiv". *Effort: 2-3h Editorial pro Card.*
+
+**TODO 23** — **Supabase Email-Template auf Brand-Tone bringen.** Default-Magic-Link-Mail ist generisch. Im Supabase-Studio (Authentication → Email Templates → Magic Link) auf Editorial-Tonalität umschreiben („Hier ist dein Magic-Link für deine Side Quest"). *Effort: 30 min.*
 
 ---
 
@@ -701,7 +763,7 @@ Empfehlung: Option 2 oder 3. Option 1 verlängert nur das Reputations-Problem.
 - Welche der drei Übergangsoptionen für v2 (siehe oben)?
 - Wer macht die 15 Persona-Interviews und in welchem Zeitrahmen?
 - Externes Editorial-Team für die 19 neuen Cards oder einzelne:r Autor:in?
-- Auth-Provider final: NextAuth (eigene Implementierung), Clerk (managed, kostenpflichtig), Supabase (managed mit Free Tier)?
+- ~~Auth-Provider final~~ **→ entschieden: Supabase** (Phase A umgesetzt Mai 2026).
 - Welche Analytics-Plattform: Plausible (Selbst-gehostet) oder Posthog (mehr Features)?
 
 ## Kritische Risiken

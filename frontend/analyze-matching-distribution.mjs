@@ -51,7 +51,7 @@ function computeIdf(cardList) {
     for (const tag of uniqueTags) docFreq.set(tag, (docFreq.get(tag) ?? 0) + 1)
   }
   const n = cardList.length
-  const inflationThreshold = Math.floor(n / 2) + 1
+  const inflationThreshold = Math.floor(n / 2) + 2
   const idf = new Map()
   for (const [tag, df] of docFreq) {
     if (df >= inflationThreshold) idf.set(tag, 0)

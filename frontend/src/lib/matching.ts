@@ -43,9 +43,11 @@ function computeIdf(cards: CardForMatching[]): Map<string, number> {
     }
   }
   const n = cards.length
-  // Tags, die in der Mehrheit der Cards vorkommen, sind editorial wertvoll
-  // aber für die Diskrimination nutzlos. Schwellwert: ≥ floor(n/2)+1.
-  const inflationThreshold = Math.floor(n / 2) + 1
+  // Tags, die in fast allen Cards vorkommen, sind editorial wertvoll, aber
+  // für die Diskrimination nutzlos. Schwellwert: ≥ floor(n/2)+2 — bewusst
+  // gelockert gegenüber dem strikteren floor(n/2)+1, damit Tags in der Hälfte
+  // der Cards (z.B. „Weltenbau" in 4/6) noch Discriminationskraft behalten.
+  const inflationThreshold = Math.floor(n / 2) + 2
   const idf = new Map<string, number>()
   for (const [tag, df] of docFreq) {
     if (df >= inflationThreshold) {

@@ -99,16 +99,16 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
   // ── Results ────────────────────────────────────────────────────────────────
   if (phase === 'results') {
     return (
-      <div className={`max-w-3xl mx-auto px-6 py-16 transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`max-w-3xl mx-auto px-5 sm:px-6 py-12 sm:py-16 transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
         <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] font-medium mb-4">
           Deine Resonanzen
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight mb-3 leading-[1.05]">
+        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight mb-3 leading-[1.05]">
           {results.length > 0
             ? `${results.length} ${results.length === 1 ? 'Hobby resoniert' : 'Hobbys resonieren'} mit dir.`
             : 'Noch keine Resonanzen.'}
         </h1>
-        <p className="text-[var(--foreground-muted)] mb-16 text-base leading-relaxed">
+        <p className="text-[var(--foreground-muted)] mb-12 sm:mb-16 text-base leading-relaxed">
           Aus {selectedTags.length} Signalen deiner Antworten gelesen.
         </p>
 
@@ -128,7 +128,7 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
               className="group rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden hover:border-[var(--accent)]/40 transition-colors"
             >
               {/* Resonanz-Header */}
-              <div className={`px-6 py-3 flex items-center justify-between border-b
+              <div className={`px-5 sm:px-6 py-3 flex items-center justify-between border-b
                 ${i === 0 ? 'border-[var(--accent)]/20 bg-[var(--accent-subtle)]' : 'border-[var(--border-subtle)]'}`}
               >
                 <div className="flex items-center gap-3">
@@ -144,9 +144,9 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
                 </span>
               </div>
 
-              <div className="flex gap-5 p-7">
+              <div className="flex gap-4 sm:gap-5 p-5 sm:p-7">
                 {result.card.bild && (
-                  <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-[var(--border-subtle)]">
+                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden shrink-0 border border-[var(--border-subtle)]">
                     <Image
                       src={urlFor(result.card.bild).width(160).height(160).url()}
                       alt={result.card.title}
@@ -156,7 +156,7 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-display text-2xl font-semibold tracking-tight mb-2 leading-tight">
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight mb-2 leading-tight">
                     {result.card.title}
                   </h2>
                   <p className="text-sm text-[var(--foreground-muted)] line-clamp-2 mb-4 leading-relaxed">
@@ -175,7 +175,7 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
 
               {/* Bewertungs-Badges mit Icons */}
               {result.card.bewertung && (
-                <div className="px-7 pb-5 flex gap-2 flex-wrap">
+                <div className="px-5 sm:px-7 pb-5 flex gap-2 flex-wrap">
                   {result.card.bewertung.spielerzahl && (
                     <Badge icon={Users}>{result.card.bewertung.spielerzahl}</Badge>
                   )}
@@ -191,7 +191,7 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
                 </div>
               )}
 
-              <div className="px-7 pb-7">
+              <div className="px-5 sm:px-7 pb-5 sm:pb-7">
                 <Link
                   href={`/cards/${result.card.slug.current}`}
                   className="group/cta inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors"
@@ -229,10 +229,10 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
   const progress = (currentIndex / fragen.length) * 100
 
   return (
-    <div className={`max-w-2xl mx-auto px-6 py-16 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+    <div className={`max-w-2xl mx-auto px-5 sm:px-6 py-12 sm:py-16 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
 
       {/* Fortschritt */}
-      <div className="flex items-center gap-4 mb-16">
+      <div className="flex items-center gap-4 mb-12 sm:mb-16">
         <div className="flex-1 h-px bg-[var(--border)] overflow-hidden">
           <div
             className="h-full bg-[var(--accent)] transition-all duration-500"
@@ -268,7 +268,7 @@ export function QuizClient({ fragen, cards }: QuizClientProps) {
             <button
               key={antwort._key}
               onClick={() => handleAnswer(antwort)}
-              className="group relative flex flex-col gap-4 p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)]
+              className="group relative flex flex-col gap-4 p-5 sm:p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)]
                 hover:border-[var(--accent)]/50 hover:bg-[var(--surface-elevated)]
                 transition-all duration-200 text-left"
             >

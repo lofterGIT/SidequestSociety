@@ -22,14 +22,14 @@ export default async function CardsPage() {
   const cards: CardPreview[] = await client.fetch(allCardsQuery)
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-16">
+    <div className="max-w-4xl mx-auto px-5 sm:px-6 py-12 sm:py-16">
 
       {/* Header */}
-      <header className="mb-16">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-5 font-medium">
+      <header className="mb-12 sm:mb-16">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--foreground-subtle)] mb-4 sm:mb-5 font-medium">
           Archiv
         </p>
-        <h1 className="font-display text-5xl sm:text-6xl font-semibold tracking-tight leading-[1.05] mb-6">
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.05] mb-5 sm:mb-6">
           Alle Side Quests.
         </h1>
         <p className="text-[var(--foreground-muted)] text-lg leading-relaxed max-w-xl">
@@ -48,17 +48,17 @@ export default async function CardsPage() {
             <Link
               key={card._id}
               href={`/cards/${card.slug.current}`}
-              className="group block border-b border-[var(--border-subtle)] py-10 hover:bg-[var(--surface)]/30 transition-colors -mx-6 px-6"
+              className="group block border-b border-[var(--border-subtle)] py-8 sm:py-10 hover:bg-[var(--surface)]/30 transition-colors -mx-5 sm:-mx-6 px-5 sm:px-6"
             >
-              <div className="flex items-start gap-8">
+              <div className="flex items-start gap-4 sm:gap-8">
                 {/* Nummer */}
-                <span className="numeral text-sm text-[var(--foreground-subtle)] mt-1 shrink-0 w-8">
+                <span className="numeral text-sm text-[var(--foreground-subtle)] mt-1 shrink-0 w-6 sm:w-8">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
 
                 {/* Inhalt */}
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-display text-3xl font-semibold tracking-tight leading-tight mb-3 group-hover:text-[var(--accent)] transition-colors">
+                  <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight leading-tight mb-3 group-hover:text-[var(--accent)] transition-colors">
                     {card.title}
                   </h2>
                   <p className="text-[var(--foreground-muted)] leading-relaxed mb-5 max-w-2xl">
